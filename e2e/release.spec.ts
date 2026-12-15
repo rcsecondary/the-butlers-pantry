@@ -698,6 +698,7 @@ test("offline cards retain ratings and exact publisher links without substitute 
 	page,
 	context,
 }) => {
+	await page.route("https://**/*", (route) => route.abort());
 	await page.goto("./");
 	await expect(page.getByRole("status")).toContainText("Ready offline", {
 		timeout: 12000,
