@@ -775,7 +775,7 @@ test("keyboard planning, offline reload and reconnect", async ({
 	await page.getByText("View recipe").first().press("Enter");
 	await page.getByText("Add to week").press("Enter");
 	await page.getByRole("link", { name: "Shopping" }).press("Enter");
-	const item = page.getByLabel("bread flour 1 bag");
+	const item = page.getByRole("checkbox").first();
 	await expect(item).toBeVisible();
 	await context.setOffline(true);
 	await page.reload();

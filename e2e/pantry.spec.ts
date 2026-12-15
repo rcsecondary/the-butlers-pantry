@@ -334,7 +334,15 @@ for (const width of [320, 1280])
 		).toBeLessThanOrEqual(width);
 		await page.getByText("Filters", { exact: true }).click();
 		await page.getByLabel("Max cook minutes").fill("30");
-		await page.getByLabel("Exclude methods", { exact: true }).fill("deep fry");
+		const excludedMethods = page.getByRole("group", {
+			name: "Exclude methods",
+			exact: true,
+		});
+		await excludedMethods.locator("summary").click();
+		await excludedMethods
+			.getByRole("checkbox", { name: "bake", exact: true })
+			.check();
+		await excludedMethods.locator("summary").click();
 		for (const title of ["Oatmeal Pancakes", "Shakshouka"]) {
 			const card = page.locator("article").filter({ hasText: title });
 			if (title === "Shakshouka") {
@@ -446,7 +454,7 @@ test("quick-add keeps repeated recipes compact and lets shoppers reveal extra me
 	]) {
 		await page
 			.locator("article")
-			.filter({ hasText: name })
+			.filter({ has: page.getByRole("heading", { name, exact: true }) })
 			.getByText("Add to week")
 			.click();
 	}
@@ -466,7 +474,7 @@ test("shopping rounds up whole packages and preserves required amounts after rel
 	for (const name of ["Shakshouka", "French Toast", "French Toast"])
 		await page
 			.locator("article")
-			.filter({ hasText: name })
+			.filter({ has: page.getByRole("heading", { name, exact: true }) })
 			.getByText("Add to week")
 			.click();
 	await page.getByRole("link", { name: "Shopping", exact: true }).click();
@@ -713,7 +721,13 @@ test("opt-in drag assigns a meal and persists across New Year", async ({
 	await page.goto("./#week/2026-12-28");
 	await expect(page.locator("h1")).toHaveText(/Sun.*2026.*Sat.*2027/);
 	await page.getByText("Add meals").click();
-	await page.getByText("Add to week").first().click();
+	await page
+		.locator(".recipe-card")
+		.filter({
+			has: page.getByRole("heading", { name: "Margherita Pizza", exact: true }),
+		})
+		.getByRole("button", { name: "Add to week", exact: true })
+		.click();
 	await page.getByText("View plan").click();
 	const card = page
 		.locator(".planned-meal")

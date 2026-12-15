@@ -208,7 +208,13 @@ This does not restrict access to a public deployment.
 Development and preview ports have separate browser storage. Transfer via Settings.
 
 Run `npm run lint`, `npm test`, `npm run build`, `npx playwright install chromium --only-shell`
-and `npm run e2e` before release. CI prepares a Pages artifact without deploying it.
+and `npm run e2e` before release. CI checks the app and prepares a Pages artifact.
+Successful runs on `main` deploy to GitHub Pages; pull requests only run checks.
+In the public repository's Settings > Pages, select GitHub Actions as the source.
+The hosted app lives at `https://rcsecondary.github.io/the-butlers-pantry/`.
+Pantry data stays in each browser; hosting does not add account sync.
+The Microsoft managed-user repository is retained separately and cannot host
+a user-owned Pages site.
 The focus-highlight browser checks cover representative controls across recipes,
 filters, shopping, settings, planner, cooking and dialogs at phone and desktop
 widths, forced colors and 200% CSS zoom. They check focus visibility, neighboring
