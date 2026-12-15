@@ -1,0 +1,853 @@
+[
+	{
+		"slug": "roasted-brussels-sprouts",
+		"name": "Roasted Brussels Sprouts",
+		"servings": 4,
+		"prep": 5,
+		"cook": 30,
+		"method": "Roast",
+		"tools": "Oven, sheet pan, knife",
+		"ingredients": [
+			"1 lb Brussels sprouts",
+			"1 tbsp olive oil",
+			"0.25 tsp salt",
+			"0.125 tsp black pepper",
+			"1 tbsp lemon juice",
+			"2 tsp lemon zest",
+			"1 tbsp grated Parmesan"
+		],
+		"steps": [
+			"Heat the oven to 425°F. Trim and halve the sprouts, then coat with oil, salt and pepper.",
+			"Arrange flat sides down with space between them. Roast for 20–30 minutes until browned and tender. Toss with lemon juice, zest and Parmesan."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.91,
+		"votes": 216,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2019/10/brussel-sprouts-500x500.jpg",
+		"quick": false,
+		"source": "https://www.loveandlemons.com/roasted-brussels-sprouts/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "mashed-potatoes",
+		"name": "Mashed Potatoes",
+		"servings": 8,
+		"prep": 15,
+		"cook": 30,
+		"method": "Boil and mash",
+		"tools": "Pot, peeler, colander, potato masher",
+		"ingredients": [
+			"3 lb Yukon Gold potatoes",
+			"3 garlic cloves",
+			"0.5 cup unsalted butter",
+			"0.75 cup whole milk",
+			"1.5 tsp salt",
+			"0.25 tsp black pepper"
+		],
+		"steps": [
+			"Peel the potatoes and cut into even chunks. Cover with cold water, add peeled garlic and bring to a boil.",
+			"Cook for 15–20 minutes until a fork slides through easily. Drain and return the potatoes and garlic to the hot pot.",
+			"Mash with butter, salt and pepper. Stir in the milk a little at a time until creamy."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.87,
+		"votes": 133,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2023/11/mashed-potatoes-recipe-500x500.jpg",
+		"quick": false,
+		"source": "https://www.loveandlemons.com/mashed-potatoes/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "creamy-coleslaw",
+		"name": "Creamy Coleslaw",
+		"servings": 6,
+		"prep": 90,
+		"cook": 0,
+		"method": "No-cook",
+		"tools": "Bowl, whisk, grater, refrigerator",
+		"ingredients": [
+			"6 cups shredded green cabbage",
+			"2 cups shredded red cabbage",
+			"2 carrots",
+			"1 cup sliced red onion",
+			"0.75 cup mayonnaise",
+			"2 tbsp apple cider vinegar",
+			"1 tbsp Dijon mustard",
+			"1 tbsp sugar",
+			"0.75 tsp celery seeds",
+			"0.25 tsp salt",
+			"0.125 tsp black pepper"
+		],
+		"steps": [
+			"Whisk mayonnaise with vinegar, mustard, sugar, celery seeds, salt and pepper in a large bowl.",
+			"Grate the carrots into the dressing. Mix in both cabbages and the onion, coating the shreds evenly. Refrigerate for an hour and toss again before serving."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.94,
+		"votes": 132,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2026/03/coleslaw-recipe-500x500.jpg",
+		"quick": false,
+		"source": "https://www.loveandlemons.com/coleslaw-recipe/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "cilantro-lime-rice",
+		"name": "Cilantro Lime Rice",
+		"servings": 4,
+		"prep": 5,
+		"cook": 20,
+		"method": "Simmer",
+		"tools": "Lidded saucepan, sieve, fork",
+		"ingredients": [
+			"1 cup jasmine rice",
+			"1.5 cups water",
+			"3 tsp olive oil",
+			"1 garlic clove",
+			"2 scallions",
+			"1 tsp lime zest",
+			"0.25 tsp salt",
+			"1.5 tbsp lime juice",
+			"0.5 cup chopped cilantro"
+		],
+		"steps": [
+			"Rinse the rice and drain. Bring to a boil with the water and a third of the oil. Cover and simmer on low for about 20 minutes, until the water is absorbed.",
+			"Fluff with a fork. Fold in minced garlic, sliced scallions, lime zest, salt, lime juice, cilantro and the rest of the oil."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.97,
+		"votes": 169,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2019/05/cilantro-lime-rice-500x500.jpg",
+		"quick": true,
+		"source": "https://www.loveandlemons.com/cilantro-lime-rice/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "cucumber-dill-salad",
+		"name": "Cucumber Dill Salad",
+		"servings": 6,
+		"prep": 30,
+		"cook": 0,
+		"method": "No-cook",
+		"tools": "Knife, bowl, refrigerator",
+		"ingredients": [
+			"2 English cucumbers",
+			"0.5 red onion",
+			"0.25 cup white wine vinegar",
+			"1 tbsp honey",
+			"1 tsp salt",
+			"2 tbsp chopped dill",
+			"0.125 tsp black pepper"
+		],
+		"steps": [
+			"Dissolve the honey and salt in the vinegar. Slice the cucumbers and onion as thinly as possible and toss in the dressing.",
+			"Chill for 20 minutes. Pour off excess liquid and mix in dill and pepper."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.95,
+		"votes": 146,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2023/05/cucumber-salad-500x500.jpg",
+		"quick": true,
+		"source": "https://www.loveandlemons.com/cucumber-salad/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "green-beans-almondine",
+		"name": "Green Beans Almondine",
+		"servings": 4,
+		"prep": 5,
+		"cook": 15,
+		"method": "Blanch and sauté",
+		"tools": "Pot, skillet, tongs, zester",
+		"ingredients": [
+			"1 lb French green beans",
+			"2 tbsp unsalted butter",
+			"0.25 cup sliced almonds",
+			"2 shallots",
+			"2 garlic cloves",
+			"1 lemon",
+			"0.25 tsp salt",
+			"0.125 tsp black pepper"
+		],
+		"steps": [
+			"Trim the beans and boil for 4–5 minutes, stopping while they still have a little snap. Drain.",
+			"Melt butter in a skillet over medium heat. Stir the almonds for 2–3 minutes until golden. Add diced shallots and minced garlic and cook another minute.",
+			"Toss in the beans to warm through. Finish with lemon zest, a squeeze of juice, salt and pepper."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.53,
+		"votes": 294,
+		"photo": "https://www.abeautifulplate.com/wp-content/uploads/2018/12/green-beans-almondine-1-30.jpg",
+		"quick": true,
+		"source": "https://www.abeautifulplate.com/green-beans-almondine/",
+		"publisher": "A Beautiful Plate"
+	},
+	{
+		"slug": "roasted-broccoli",
+		"name": "Roasted Broccoli",
+		"servings": 4,
+		"prep": 5,
+		"cook": 20,
+		"method": "Roast",
+		"tools": "Oven, sheet pan",
+		"ingredients": [
+			"12 oz broccoli florets",
+			"1 tbsp olive oil",
+			"0.25 tsp salt",
+			"0.125 tsp black pepper",
+			"0.125 tsp red pepper flakes"
+		],
+		"steps": [
+			"Preheat the oven to 400°F. Dry the florets well, toss with olive oil, salt and black pepper and spread across a sheet pan.",
+			"Roast for about 20 minutes until the tips are crisp and the stems are tender. Sprinkle with red pepper flakes."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.98,
+		"votes": 207,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2020/01/roasted-broccoli-500x500.jpg",
+		"quick": true,
+		"source": "https://www.loveandlemons.com/roasted-broccoli/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "pull-apart-garlic-bread",
+		"name": "Pull-Apart Garlic Bread",
+		"servings": 8,
+		"prep": 10,
+		"cook": 30,
+		"method": "Bake",
+		"tools": "Oven, bread knife, foil, sheet pan",
+		"ingredients": [
+			"1 sourdough loaf",
+			"100 g unsalted butter",
+			"2 garlic cloves",
+			"0.75 tsp salt",
+			"1 tbsp chopped parsley",
+			"1 cup shredded mozzarella"
+		],
+		"steps": [
+			"Heat the oven to 350°F. Cut a deep crosshatch into the loaf at 1-inch intervals, leaving the bottom intact.",
+			"Mix softened butter with minced garlic, salt and parsley. Spread inside the cuts and tuck in the mozzarella.",
+			"Wrap in foil and bake on a sheet pan for 20 minutes. Unwrap and bake another 5–10 minutes to crisp the crust."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.93,
+		"votes": 156,
+		"photo": "https://www.recipetineats.com/tachyon/2014/09/DSC_0297.jpg",
+		"quick": false,
+		"source": "https://www.recipetineats.com/cheese-garlic-crack-bread-pull-apart-bread/",
+		"publisher": "RecipeTin Eats"
+	},
+	{
+		"slug": "avocado-corn-salad",
+		"name": "Avocado Corn Salad",
+		"servings": 6,
+		"prep": 10,
+		"cook": 18,
+		"method": "Grill and toss",
+		"tools": "Grill, tongs, knife, bowl",
+		"ingredients": [
+			"3 ears sweet corn",
+			"1 lb cherry tomatoes",
+			"2 avocados",
+			"0.5 red onion",
+			"0.25 cup chopped cilantro",
+			"2 tbsp olive oil",
+			"2 tbsp lime juice",
+			"2 garlic cloves",
+			"1 tsp sea salt",
+			"0.125 tsp black pepper"
+		],
+		"steps": [
+			"Shuck the corn and grill over medium-high heat, turning frequently until tender and lightly charred, about 15–18 minutes. Cool enough to handle and slice off the kernels.",
+			"Halve the tomatoes, dice the avocado and thinly slice the onion. Combine with corn and cilantro.",
+			"Stir minced garlic, oil, lime juice, salt and pepper together and gently fold into the salad."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.99,
+		"votes": 373,
+		"photo": "https://natashaskitchen.com/wp-content/uploads/2018/07/Avocado-Corn-Salad-5.jpg",
+		"quick": true,
+		"source": "https://natashaskitchen.com/avocado-corn-salad/",
+		"publisher": "Natasha's Kitchen"
+	},
+	{
+		"slug": "cowboy-caviar",
+		"name": "Cowboy Caviar",
+		"servings": 12,
+		"prep": 20,
+		"cook": 0,
+		"method": "No-cook",
+		"tools": "Bowl, knife, strainer, whisk",
+		"ingredients": [
+			"15 oz canned black beans",
+			"15 oz canned black-eyed peas",
+			"1.5 cups corn kernels",
+			"3 Roma tomatoes",
+			"2 avocados",
+			"0.33 cup diced red onion",
+			"1 bell pepper",
+			"1 jalapeño",
+			"0.33 cup chopped cilantro",
+			"0.33 cup olive oil",
+			"2 tbsp lime juice",
+			"2 tbsp red wine vinegar",
+			"1 tsp sugar",
+			"0.5 tsp salt",
+			"0.5 tsp black pepper",
+			"0.25 tsp garlic powder"
+		],
+		"steps": [
+			"Whisk oil, lime juice, vinegar, sugar, salt, black pepper and garlic powder in a serving bowl.",
+			"Drain and rinse the beans and peas. Add them with ready-to-eat corn, diced tomatoes, onion, chopped bell pepper, minced seeded jalapeño and cilantro.",
+			"Toss well, then fold in diced avocado just before serving."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.98,
+		"votes": 1232,
+		"photo": "https://www.spendwithpennies.com/wp-content/uploads/2017/04/SWP-cowboy-caviar-1-of-1-2.jpg",
+		"quick": true,
+		"source": "https://www.spendwithpennies.com/cowboy-caviar/",
+		"publisher": "Spend With Pennies"
+	},
+	{
+		"slug": "rosemary-roasted-potatoes",
+		"name": "Rosemary Roasted Potatoes",
+		"servings": 4,
+		"prep": 5,
+		"cook": 30,
+		"method": "Roast",
+		"tools": "Oven, sheet pan, knife, bowl",
+		"ingredients": [
+			"2 lb baby potatoes",
+			"3 tbsp olive oil",
+			"0.5 tsp salt",
+			"0.25 tsp black pepper",
+			"1 tsp lemon zest",
+			"2 tbsp lemon juice",
+			"1 tsp Dijon mustard",
+			"2 garlic cloves",
+			"1 tbsp chopped rosemary",
+			"0.25 tsp red pepper flakes"
+		],
+		"steps": [
+			"Heat the oven to 425°F. Halve the potatoes and coat with a third of the oil and half the salt and pepper. Roast cut sides down for 20–30 minutes until golden and soft inside.",
+			"Mix the remaining oil, salt and pepper with lemon zest, juice, mustard, minced garlic, rosemary and pepper flakes. Toss with the hot potatoes."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.99,
+		"votes": 186,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2019/11/roasted-potatoes-500x500.jpg",
+		"quick": false,
+		"source": "https://www.loveandlemons.com/roasted-potatoes/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "baked-sweet-potatoes",
+		"name": "Baked Sweet Potatoes",
+		"servings": 4,
+		"prep": 5,
+		"cook": 45,
+		"method": "Bake",
+		"tools": "Oven, fork, sheet pan",
+		"ingredients": [
+			"4 medium sweet potatoes",
+			"2 tbsp butter",
+			"0.25 tsp salt",
+			"2 tbsp chopped chives"
+		],
+		"steps": [
+			"Heat the oven to 425°F. Scrub and dry the sweet potatoes. Prick each several times with a fork and set on a sheet pan.",
+			"Bake for 40–50 minutes until soft all the way through. Split lengthwise, fluff the centers and top with butter, salt and chives."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.96,
+		"votes": 530,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2019/08/baked-sweet-potato-recipe-1-500x500.jpg",
+		"quick": false,
+		"source": "https://www.loveandlemons.com/baked-sweet-potato/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "fluffy-quinoa",
+		"name": "Fluffy Quinoa",
+		"servings": 4,
+		"prep": 2,
+		"cook": 25,
+		"method": "Simmer",
+		"tools": "Fine mesh sieve, lidded saucepan, fork",
+		"ingredients": ["1 cup quinoa", "1.75 cups water"],
+		"steps": [
+			"Rinse the quinoa in a fine sieve and drain. Bring the grains and measured water to a boil in a saucepan.",
+			"Cover and reduce to low heat for 15 minutes. Remove from the heat and leave covered for 10 minutes before separating the grains with a fork."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.89,
+		"votes": 298,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2019/09/quinoa-500x500.jpg",
+		"quick": true,
+		"source": "https://www.loveandlemons.com/quinoa/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "lemon-hummus",
+		"name": "Lemon Hummus",
+		"servings": 8,
+		"prep": 5,
+		"cook": 0,
+		"method": "No-cook",
+		"tools": "Blender, spatula",
+		"ingredients": [
+			"1.5 cups cooked chickpeas",
+			"0.33 cup tahini",
+			"2 tbsp olive oil",
+			"2 tbsp lemon juice",
+			"1 garlic clove",
+			"0.5 tsp salt",
+			"5 tbsp water",
+			"0.125 tsp paprika"
+		],
+		"steps": [
+			"Drain and rinse the chickpeas. Blend with tahini, oil, lemon juice, peeled garlic, salt and half the water.",
+			"Scrape down the sides and blend again, adding water gradually until smooth and spreadable. Dust with paprika."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.96,
+		"votes": 324,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2019/12/hummus-500x500.jpg",
+		"quick": true,
+		"source": "https://www.loveandlemons.com/hummus-recipe/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "roasted-butternut-squash",
+		"name": "Roasted Butternut Squash",
+		"servings": 4,
+		"prep": 10,
+		"cook": 30,
+		"method": "Roast",
+		"tools": "Oven, peeler, knife, sheet pan",
+		"ingredients": [
+			"1 butternut squash",
+			"1 tbsp olive oil",
+			"0.5 tsp salt",
+			"0.25 tsp black pepper",
+			"1 tbsp chopped parsley"
+		],
+		"steps": [
+			"Heat the oven to 400°F. Peel the squash, scoop out the seeds and cut the flesh into 1-inch cubes.",
+			"Coat with oil, salt and pepper. Spread in one layer and roast for 30–35 minutes until the edges brown and the centers are tender. Scatter parsley over the top."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.95,
+		"votes": 117,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2019/10/roasted-butternut-squash-1-1-500x500.jpg",
+		"quick": false,
+		"source": "https://www.loveandlemons.com/roasted-butternut-squash/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "glazed-carrots",
+		"name": "Maple Glazed Carrots",
+		"servings": 4,
+		"prep": 10,
+		"cook": 15,
+		"method": "Simmer",
+		"tools": "Skillet, knife",
+		"ingredients": [
+			"1 lb carrots",
+			"1/2 cup water",
+			"2 tbsp brown sugar",
+			"1.5 tbsp butter",
+			"1 tbsp maple syrup",
+			"1/4 tsp salt",
+			"1/8 tsp black pepper"
+		],
+		"steps": [
+			"Cut carrots into even sticks. Simmer in the water until just tender, about 8 minutes. Drain any excess.",
+			"Add butter, sugar, maple syrup and seasoning. Toss over medium heat until glossy and lightly caramelized."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.98,
+		"votes": 105,
+		"photo": "https://www.spendwithpennies.com/wp-content/uploads/2025/11/Buttery-Glazed-Carrots-SpendWithPennies.jpg",
+		"quick": true,
+		"source": "https://www.spendwithpennies.com/glazed-carrots/",
+		"publisher": "Spend With Pennies"
+	},
+	{
+		"slug": "baked-potato",
+		"name": "Crispy Baked Russet Potatoes",
+		"servings": 4,
+		"prep": 5,
+		"cook": 60,
+		"method": "Bake",
+		"tools": "Oven, fork, sheet pan",
+		"ingredients": [
+			"4 russet potatoes",
+			"1 tbsp olive oil",
+			"1/2 tsp sea salt"
+		],
+		"steps": [
+			"Heat oven to 425°F. Scrub and dry potatoes, prick with a fork and rub with oil and salt.",
+			"Bake on the pan for 50 to 60 minutes until easily pierced. Split and fluff with a fork."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.96,
+		"votes": 554,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2020/01/baked-potato.jpg",
+		"quick": false,
+		"source": "https://www.loveandlemons.com/baked-potato/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "cucumber-tomato-avocado-salad",
+		"name": "Tomato, Cucumber and Avocado Salad",
+		"servings": 4,
+		"prep": 15,
+		"cook": 0,
+		"method": "Toss",
+		"tools": "Knife, bowl",
+		"ingredients": [
+			"1 lb Roma tomatoes",
+			"1 English cucumber",
+			"1/2 red onion",
+			"2 avocados",
+			"2 tbsp olive oil",
+			"2 tbsp lemon juice",
+			"1/4 cup cilantro",
+			"1 tsp sea salt",
+			"1/8 tsp black pepper"
+		],
+		"steps": [
+			"Slice cucumber and onion thinly. Cut tomatoes and avocado into bite-size pieces.",
+			"Fold together with chopped cilantro, lemon juice and oil. Season immediately before serving."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.94,
+		"votes": 513,
+		"photo": "https://natashaskitchen.com/wp-content/uploads/2026/07/Cucumber-Tomato-Avocado-Salad-sq1.jpg",
+		"quick": true,
+		"source": "https://natashaskitchen.com/cucumber-tomato-avocado-salad/",
+		"publisher": "Natasha's Kitchen"
+	},
+	{
+		"slug": "greek-salad",
+		"name": "Greek Salad with Mint and Kalamata Olives",
+		"servings": 4,
+		"prep": 15,
+		"cook": 0,
+		"method": "Toss",
+		"tools": "Knife, bowl, whisk",
+		"ingredients": [
+			"1/4 cup olive oil",
+			"3 tbsp red wine vinegar",
+			"1 garlic clove",
+			"1/2 tsp dried oregano",
+			"1/4 tsp Dijon mustard",
+			"1/4 tsp sea salt",
+			"1/8 tsp black pepper",
+			"1 English cucumber",
+			"1 green bell pepper",
+			"2 cups cherry tomatoes",
+			"5 oz feta",
+			"1/3 cup red onion",
+			"1/3 cup Kalamata olives",
+			"1/3 cup mint"
+		],
+		"steps": [
+			"Whisk oil with vinegar, crushed garlic, oregano, mustard, salt and pepper.",
+			"Slice cucumber, pepper and onion. Halve the tomatoes and toss with the vegetables, olives and dressing. Finish with cubes of feta and torn mint."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.99,
+		"votes": 517,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2019/07/greek-salad-recipe.jpg",
+		"quick": true,
+		"source": "https://www.loveandlemons.com/greek-salad/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "caesar-salad-recipe",
+		"name": "Caesar Salad with Garlic Croutons",
+		"servings": 4,
+		"prep": 20,
+		"cook": 10,
+		"method": "Toast, toss",
+		"tools": "Oven, sheet pan, bowl, whisk",
+		"ingredients": [
+			"1/2 baguette",
+			"3 tbsp olive oil",
+			"3 garlic cloves",
+			"2 tbsp parmesan",
+			"2 tsp Dijon mustard",
+			"1 tsp Worcestershire sauce",
+			"2 tsp lemon juice",
+			"1.5 tsp red wine vinegar",
+			"1/3 cup olive oil",
+			"1/2 tsp sea salt",
+			"1/8 tsp black pepper",
+			"1 head romaine",
+			"1/3 cup parmesan"
+		],
+		"steps": [
+			"Heat oven to 350°F. Toss cubed bread with the smaller portions of oil and grated parmesan and a third of the minced garlic. Toast for 10 minutes until crisp.",
+			"Whisk mustard, Worcestershire, lemon, vinegar, remaining garlic, salt and pepper. Drizzle in the rest of the oil while whisking.",
+			"Dry and chop romaine, toss lightly with dressing and top with croutons and remaining shaved parmesan."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.98,
+		"votes": 585,
+		"photo": "https://natashaskitchen.com/wp-content/uploads/2019/01/Caesar-Salad-Recipe-3.jpg",
+		"quick": true,
+		"source": "https://natashaskitchen.com/caesar-salad-recipe/",
+		"publisher": "Natasha's Kitchen"
+	},
+	{
+		"slug": "mushroom-rice",
+		"name": "Garlic Butter Mushroom Rice",
+		"servings": 8,
+		"prep": 10,
+		"cook": 25,
+		"method": "Simmer",
+		"tools": "Pot with lid, knife",
+		"ingredients": [
+			"2 tbsp olive oil",
+			"30 g butter",
+			"750 g mushrooms",
+			"2 garlic cloves",
+			"1 onion",
+			"1.5 cups long grain rice",
+			"2.25 cups vegetable broth",
+			"1.5 cups green onions"
+		],
+		"steps": [
+			"Brown sliced mushrooms in batches in hot oil. Set half aside. Soften diced onion and minced garlic in butter with the rest.",
+			"Stir in rice and broth, bring to a simmer and cover. Cook on low until absorbed, about 15 minutes. Rest covered off heat 10 minutes.",
+			"Fluff with a fork and fold in sliced green onions and reserved browned mushrooms."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.99,
+		"votes": 249,
+		"photo": "https://www.recipetineats.com/tachyon/2018/05/Mushroom-Rice-Pilaf-4-SQ1.jpg",
+		"quick": false,
+		"source": "https://www.recipetineats.com/mushroom-rice/",
+		"publisher": "RecipeTin Eats"
+	},
+	{
+		"slug": "crispy-smashed-potatoes",
+		"name": "Butter-Crisped Smashed Potatoes",
+		"servings": 4,
+		"prep": 10,
+		"cook": 70,
+		"method": "Boil, roast",
+		"tools": "Pot, oven, sheet pan, fork",
+		"ingredients": [
+			"700 g baby potatoes",
+			"1 tbsp salt",
+			"30 g unsalted butter",
+			"1 tbsp olive oil",
+			"1/4 tsp black pepper",
+			"1 tbsp parsley"
+		],
+		"steps": [
+			"Boil potatoes in salted water until fully tender. Drain and leave uncovered for steam to escape. Heat oven to 400°F.",
+			"Press each potato flat on the pan without breaking it apart. Spoon melted butter and oil over the rough edges and season with pepper.",
+			"Roast 40 to 50 minutes until very crisp. Scatter chopped parsley on top."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.94,
+		"votes": 287,
+		"photo": "https://www.recipetineats.com/tachyon/2018/02/Crispy-Smashed-Potatoes_4a_1500px.jpg",
+		"quick": false,
+		"source": "https://www.recipetineats.com/crispy-smashed-potatoes/",
+		"publisher": "RecipeTin Eats"
+	},
+	{
+		"slug": "corn-casserole",
+		"name": "Creamy Cornbread Casserole",
+		"servings": 8,
+		"prep": 10,
+		"cook": 45,
+		"method": "Bake",
+		"tools": "Oven, bowl, 2-quart baking dish",
+		"ingredients": [
+			"8 tbsp salted butter",
+			"2 eggs",
+			"8.5 oz corn muffin mix",
+			"2 cups corn kernels",
+			"15 oz creamed corn",
+			"1 cup sour cream"
+		],
+		"steps": [
+			"Preheat oven to 350°F. Melt butter and let it cool slightly. Beat eggs with sour cream, butter and creamed corn.",
+			"Fold in drained corn kernels and muffin mix. Spread into the dish and bake 45 to 50 minutes until golden and 165°F at the center."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.98,
+		"votes": 330,
+		"photo": "https://www.spendwithpennies.com/wp-content/uploads/2026/10/cropped-Corn-Casserole-8-SpendWithPennies.jpg",
+		"quick": false,
+		"source": "https://www.spendwithpennies.com/corn-casserole/",
+		"publisher": "Spend With Pennies"
+	},
+	{
+		"slug": "zucchini-fritters-video",
+		"name": "Golden Zucchini Fritters",
+		"servings": 6,
+		"prep": 15,
+		"cook": 24,
+		"method": "Pan fry",
+		"tools": "Grater, colander, bowl, skillet",
+		"ingredients": [
+			"2 lb zucchini",
+			"1.5 tsp sea salt",
+			"2 eggs",
+			"1/2 cup green onions",
+			"3/4 cup all-purpose flour",
+			"1 tsp baking powder",
+			"1/2 tsp black pepper",
+			"3 tbsp olive oil",
+			"1/2 cup sour cream"
+		],
+		"steps": [
+			"Grate zucchini and salt lightly. Drain for 10 minutes, then squeeze tightly in a clean towel.",
+			"Stir in beaten eggs and sliced green onions. Mix flour with baking powder, pepper and remaining salt and fold into the zucchini.",
+			"Heat oil over medium heat. Flatten spoonfuls into small patties and fry in batches for 3 to 4 minutes per side until golden and cooked through. Serve with sour cream."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.94,
+		"votes": 355,
+		"photo": "https://natashaskitchen.com/wp-content/uploads/2022/08/Zucchini-Fritters-SQ.jpg",
+		"quick": false,
+		"source": "https://natashaskitchen.com/zucchini-fritters-video/",
+		"publisher": "Natasha's Kitchen"
+	},
+	{
+		"slug": "potatoes-au-gratin",
+		"name": "Gruyere Potatoes au Gratin",
+		"servings": 8,
+		"prep": 15,
+		"cook": 90,
+		"method": "Bake",
+		"tools": "Oven, baking dish, foil, knife",
+		"ingredients": [
+			"1.5 cups heavy cream",
+			"2 garlic cloves",
+			"30 g unsalted butter",
+			"1.25 kg russet potatoes",
+			"1 tsp salt",
+			"1/4 tsp black pepper",
+			"2.5 cups gruyere cheese",
+			"2 tsp thyme leaves"
+		],
+		"steps": [
+			"Heat oven to 350°F. Stir melted butter and minced garlic into cream. Peel potatoes and slice into very thin rounds.",
+			"Shingle potatoes in the dish, alternating with seasoned cream, thyme and grated cheese. Save some cheese for the crust.",
+			"Cover and bake until a knife slides easily through the layers, about 75 minutes. Uncover, top with reserved cheese and brown for 15 minutes. Let settle before cutting."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.96,
+		"votes": 366,
+		"photo": "https://www.recipetineats.com/tachyon/2018/11/Potatoes-au-gratin_2-SQ.jpg",
+		"quick": false,
+		"source": "https://www.recipetineats.com/potatoes-au-gratin/",
+		"publisher": "RecipeTin Eats"
+	},
+	{
+		"slug": "scalloped-potatoes",
+		"name": "Cheddar Scalloped Potatoes",
+		"servings": 12,
+		"prep": 20,
+		"cook": 70,
+		"method": "Bake",
+		"tools": "Oven, saucepan, whisk, baking dish, foil",
+		"ingredients": [
+			"3 tbsp unsalted butter",
+			"1/4 cup all-purpose flour",
+			"2 cups whole milk",
+			"1 cup vegetable broth",
+			"4 garlic cloves",
+			"1 tbsp thyme leaves",
+			"2 tsp sea salt",
+			"1/2 tsp black pepper",
+			"3 lb Yukon Gold potatoes",
+			"1/2 yellow onion",
+			"1.5 cups cheddar"
+		],
+		"steps": [
+			"Set oven to 400°F. Cook minced garlic in butter, stir in flour for a minute and gradually whisk in milk and broth. Simmer until thickened. Season with thyme, salt and pepper.",
+			"Slice potatoes and onion thinly. Alternate layers of vegetables, sauce and shredded cheddar in the dish.",
+			"Cover and bake for 40 minutes. Uncover and continue until golden and fork-tender, about 30 minutes. Rest 10 minutes."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.86,
+		"votes": 200,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2024/03/scalloped-potatoes.jpg",
+		"quick": false,
+		"source": "https://www.loveandlemons.com/scalloped-potatoes/",
+		"publisher": "Love & Lemons"
+	},
+	{
+		"slug": "sweet-potato-casserole",
+		"name": "Sweet Potato Casserole with Pecan Crumble",
+		"servings": 12,
+		"prep": 20,
+		"cook": 60,
+		"method": "Boil, bake",
+		"tools": "Pot, oven, masher, bowl, baking dish",
+		"ingredients": [
+			"4 lb sweet potatoes",
+			"3 eggs",
+			"1/2 cup sugar",
+			"9 tbsp unsalted butter",
+			"1/2 tbsp vanilla extract",
+			"1/8 tsp sea salt",
+			"1 cup dried cranberries",
+			"2/3 cup brown sugar",
+			"1/3 cup all-purpose flour",
+			"1 cup pecans"
+		],
+		"steps": [
+			"Boil peeled sweet potato chunks until tender. Drain, mash with two thirds of the butter and cool slightly. Heat oven to 350°F.",
+			"Stir in beaten eggs, sugar, vanilla, salt and cranberries. Spread in the dish.",
+			"Rub remaining butter into brown sugar and flour, mix in chopped pecans and scatter over the mash. Bake 35 to 40 minutes until browned and 165°F at the center."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.99,
+		"votes": 231,
+		"photo": "https://natashaskitchen.com/wp-content/uploads/2024/11/Sweet-Potato-Casserole-2.jpg",
+		"quick": false,
+		"source": "https://natashaskitchen.com/sweet-potato-casserole/",
+		"publisher": "Natasha's Kitchen"
+	},
+	{
+		"slug": "focaccia",
+		"name": "Rosemary and Olive Oil Focaccia",
+		"servings": 8,
+		"prep": 160,
+		"cook": 20,
+		"method": "Bake",
+		"tools": "Oven, bowl, 9×13-inch baking pan",
+		"ingredients": [
+			"1.75 cups water",
+			"2 tsp sugar",
+			"2.25 tsp active dry yeast",
+			"500 g all-purpose flour",
+			"2 tsp sea salt",
+			"6 tbsp olive oil",
+			"1 tbsp rosemary"
+		],
+		"steps": [
+			"Stir sugar and yeast into lukewarm water. Once foamy, mix with flour, salt and a third of the oil. Fold the sticky dough over itself several times. Cover and let double, about 90 minutes.",
+			"Use half the remaining oil to coat the pan. Stretch dough gently to the edges and let puff for 30 minutes. Heat oven to 425°F. Prep time includes rising.",
+			"Press deep dimples with oiled fingers. Drizzle with remaining oil, add chopped rosemary and bake 20 to 25 minutes until deeply golden. Cool on a rack."
+		],
+		"mealTypes": ["Sides"],
+		"rating": 4.67,
+		"votes": 307,
+		"photo": "https://cdn.loveandlemons.com/wp-content/uploads/2023/12/foccacia.jpg",
+		"quick": false,
+		"source": "https://www.loveandlemons.com/focaccia/",
+		"publisher": "Love & Lemons"
+	}
+]
