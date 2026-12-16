@@ -1128,14 +1128,15 @@ test("each card displays its own publisher image and fades into the card", async
 	await expect(photos.first()).toHaveCSS("mask-image", /85%/);
 	await page.getByLabel("Search recipes").fill("Margherita Pizza");
 	await expect(photos).toHaveCount(1);
+	const photoSource = await photos.first().getAttribute("src");
+	if (!photoSource) throw new Error("Missing publisher photo URL");
 	expect(
 		await photos.first().evaluate((img) => img.clientWidth),
 	).toBeLessThanOrEqual(440);
 	await page.getByText("View recipe").first().click();
-	await expect(page.locator(".panel img")).toHaveCSS(
-		"object-fit",
-		"scale-down",
-	);
+	const thumbnail = page.locator(".recipe-intro img");
+	await expect(thumbnail).toHaveCSS("object-fit", "cover");
+	await expect(thumbnail).toHaveAttribute("src", photoSource);
 });
 
 test("Settings shows offline readiness and checks for updates", async ({
@@ -1187,7 +1188,7 @@ test("offline cards retain ratings and exact publisher links without substitute 
 			cards.every((card) => {
 				const sections = Array.from(
 					card.querySelectorAll(
-						"h2, .recipe-stats, .recipe-badges, :scope > small:not(:first-child), .recipe-source, .recipe-actions",
+						"h2, .recipe-stats, .recipe-badges, .recipe-card-header ~ small, .recipe-source, .recipe-actions",
 					),
 				);
 				const boxes = sections.map((section) =>

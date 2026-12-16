@@ -1155,6 +1155,10 @@ for (const width of [320, 1280])
 			.getByRole("link", { name: "Cooking instructions" })
 			.first()
 			.click();
+		if (width === 320) {
+			await expect(page.getByText("1 eggs")).toBeHidden();
+			await page.locator(".cook-ingredients summary").click();
+		}
 		await expect(page.getByText("1 eggs")).toBeVisible();
 		await page.reload();
 		await page.getByText("Back to week", { exact: false }).click();
