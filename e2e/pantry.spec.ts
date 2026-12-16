@@ -964,6 +964,7 @@ for (const [width, forcedColors, zoom] of [
 		await page.setViewportSize({ width, height: 900 });
 		await page.emulateMedia({ forcedColors });
 		await restoreProfile(page, JSON.stringify({ ...initial, entries }));
+		await expect(page.locator(".save-toast")).toHaveText(/Backup restored/);
 		await page.addStyleTag({ content: `:root { zoom: ${zoom} }` });
 		await checkHighlights(page, "Settings and backup");
 		await page.getByRole("link", { name: "Recipes", exact: true }).click();
