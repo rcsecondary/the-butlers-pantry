@@ -50,27 +50,71 @@ Overnight breakfasts include chilling time in prep so they stay out of the
 Filter by Sides, or open a main and select optional sides before adding it to the week.
 Pairings consider flavor, prep and cooking time, and competing equipment. They
 respect ingredient and method exclusions. Each side gets the same serving count
-and meal slot as the main, with its own editable Any day entry and grocery quantities.
+and meal slot as the main, with its own editable entry and grocery quantities.
 Sides are a recipe category, not a fourth daily meal slot.
 Quick selects explicitly tagged meals (30 minutes or less including prep).
-Recipes appear alphabetically in an empty week. When you plan meals, recipes
-that reuse more ingredients come first, with alphabetical ties and planned
-recipes last. Use Filters to set a minimum serving count or publisher rating.
+Recommended puts unplanned recipes first after applying filters. It favors
+the closest household size, then ingredient reuse, personal ratings and
+favorites, with alphabetical ties. Planning updates badges immediately.
+Change filters, sort or week, or reopen Recipes to refresh recommendations.
+Use Filters to set a minimum serving count or publisher rating.
 Choose No rating for personal and imported recipes without a publisher score.
-Cards show cooking times and servings below the title, followed by the method,
+Cards show cooking times and the original yield below the title, followed by the method,
 meal types, warnings and weekly planning notes. Publisher ratings and links
 sit just above the recipe actions.
 
 Open Cooking instructions in the meal slot header to see every dish on that
 date in that meal slot. Any day entries open separately. Each dish uses its
-planned servings. Check ingredients and steps independently while the page
-is open. Collapse ingredients to keep directions in view.
+planned servings. Ingredient and step checks and manually started timers
+resume locally after refresh. On phones, tap Ingredients to expand the list.
+Finish cooking asks before clearing checks and stopping the timer for that dish.
+Cancel to keep cooking without losing progress. Timers are
+in-app countdowns, not background alarms. Settings > Everyday preferences
+lets you preview nine timer sounds and set the volume.
+The alphabetized list includes Beep, Bell, Chime, Harp, Kalimba, Kitchen timer,
+Marimba, Music box and Wind chimes. Kitchen timer is the default when no sound
+has been saved; existing sound choices are kept. It plays two groups of four
+classic digital beeps, with a pause between groups.
+Mute sits beside the volume slider, disabling and graying it out while preserving
+your chosen sound and volume,
+including after saving and reloading. Previously saved Mute choices remain silent.
+Soft attacks and decays avoid abrupt clicks,
+and normalized sine-wave harmonics keep the tones mellow rather than buzzy.
+Keep the app open and device sound on. Keep screen awake requires device support.
+
+Today opens by default. Change Start page in Settings > Everyday preferences
+to open Recipes instead. Direct links still open their destination.
+Today shows the local day's menu, tomorrow and scheduled meals through the
+next six days, even across week boundaries. Select a date to plan that day.
+Any day dishes and remaining shopping items belong to the current week.
+Shopping is a compact readiness card beside the Today heading on desktop,
+and immediately below the heading on phones. It shows only the number of items
+left, completion or empty-list status, and a link to the full list.
+There is no shopping-item preview or progress bar.
+Today's meals follow, with Coming up directly underneath rather than in a sidebar.
+Meal cards and upcoming-day summaries use responsive grids on wider screens
+and stack in the same reading and keyboard order on phones.
+The shopping card stays visible when everything is checked off, celebrating with
+"All done!" instead of disappearing. An empty list has a neutral status,
+not a completion claim. Open shopping list always opens the current
+week, even if you were browsing a different week elsewhere.
+Household size affects recommendations only. Start at the original yield
+and change servings manually. Scaling adjusts recognized ingredient amounts, not
+cooking times, equipment or quantities written into directions.
+Personal recipe notes and ratings are separate from publisher information.
+Use Undo before the notification expires or the next save replaces it.
+Compact save, clipboard and screen-awake notices float above the bottom navigation.
+The thin bar shows time remaining unless reduced motion is enabled. Keyboard
+focus keeps actions available. Copying a link does not replace Undo.
+Start shopping groups remaining items by aisle and moves checked items to
+Completed. Finish shopping returns to the regular list without clearing checks.
 
 Meal types and quick filters use compact rows with inline labels on wide
 screens. Buttons wrap on smaller screens without hiding any options.
 In advanced filters, Ingredients and Cooking methods sit above their smaller
 Include and Exclude labels at every screen width.
-Quick filters stay visible below the meal-type buttons, ordered as Favorites,
+On phones, open Filters for meal types and quick filters. On larger screens,
+quick filters stay visible below the meal-type buttons, ordered as Favorites,
 30 min or less, No specialty equipment, No cook, Big Batch and No pork.
 No pork screens recipe and suggested side ingredients for common pork products
 and unspecified sausages. It recognizes alternatives such as turkey bacon.
@@ -135,10 +179,11 @@ Open a past week and select Copy to week to reuse a meal. Pick any date in
 the destination week. The copy keeps the recipe and planned servings under
 Any day. Choose another slot if the original is no longer enabled.
 The planner shows four weeks at once, starting with the selected week.
-Earlier weeks and Later weeks move between consecutive four-week ranges.
-Their tooltips show the destination dates and update as you browse.
-The visible date range stays above the list. Back to this week appears when
-browsing away from the current week, whose heading is marked This week.
+Previous week and Next week move that window one week at a time, using the
+same controls as Recipes, Shopping and the detailed week view.
+The week navigator sits above the page title on Recipes, Planner and Shopping.
+This week occupies the same space
+whether it is a current-week badge or a return button, so navigation does not jump.
 Each week lists meals by date, then
 Breakfast, Lunch, and Dinner. Any day meals appear last.
 Select a day in the calendar to jump to its meals. Numbers count dishes, so
@@ -148,6 +193,32 @@ even when the week is empty. Each meal slot has its own full-width row.
 Cooking instructions open separately with the planned serving size.
 Meal cards share one visual style. Labels indicate the meal slot and day, not card colors.
 The app caches Fraunces and DM Sans alongside the interface for offline use.
+
+On phones, the header includes extra top breathing room and respects iOS safe-area
+insets. Confirm the clearance on a physical notched iPhone, including home-screen mode;
+desktop browser emulation cannot reproduce every Safari blur treatment.
+
+Ingredients and directions appear side by side when a dish has enough room.
+On narrower screens, collapse Ingredients to bring the steps into view.
+
+The top-right Share icon on a built-in recipe card or its instructions
+shares the original recipe, not your plan or serving adjustments.
+It requests the device share sheet where supported (normally over HTTPS).
+Without it, phones offer Messages, Email and Copy link. Desktop browsers
+without native sharing copy the link. Failed copies show a selectable URL.
+Cancelling the share sheet does not report an error.
+Personal recipes and copies remain local and have no Share button.
+Recipients open the recipe in the app and can add it to their selected week.
+Unknown recipe links show an explicit unavailable message without changing data.
+
+GitHub Pages serves build-generated recipe preview pages under `share/<recipe-id>/`.
+Their initial HTML includes recipe titles, timing, servings, publisher attribution and
+Open Graph images from existing publisher photo URLs, with the app icon as the fallback
+when no photo is supplied. Browsers redirect into the app; the page also has an open link
+for browsers with JavaScript disabled. These pages need connectivity and are excluded
+from the offline app cache and navigation fallback. Preview appearance depends on the
+messaging app, its cached metadata and access to publisher images.
+The canonical deployment URL is set in `vite.config.ts`; update it when moving hosts.
 Each day shows your configured meal slots. Select Add to search the recipe book or
 assign an Any day meal without duplicating it. Add another keeps the existing meal.
 Open Edit meal to change servings, reschedule, repeat, or remove a meal.
@@ -156,7 +227,8 @@ to that slot on the selected date, or stays in Any day if the date is blank.
 Each occupied slot groups its dishes inside one card. Dragging is off by default.
 Enable drag and drop to drag a dish by its photo, title or card background onto
 a slot, onto a day without changing its meal type, or back to Any day.
-Use Add to week to fill the planner's Any day section. Shopping includes all selected meals.
+Use Add to plan to choose a week, day, slot, servings and optional sides.
+Leave Any day selected for flexible meals. Shopping includes all selected meals.
 Assign a day in the planner to include a meal in a calendar export. Shopping rows show
 two distinct meal names and a count for any others.
 Shopping uses the same aliases as recipe search and checks product form before
@@ -171,6 +243,9 @@ For example, 1 egg and 8 large eggs need one 12-egg pack.
 The list uses kitchen fractions for counts and spoon measures, cups for
 common larger volumes, and rounded metric totals otherwise. Display rounding
 never affects purchase counts or saved checks.
+Cooking ingredient lists use the same kitchen fractions. Small cup and
+tablespoon amounts switch to smaller spoons. Metric amounts show at most
+two decimal places. The ≈ symbol marks rounded amounts.
 Egg whites and yolks stay separate. Shopping leads with whole-package buying
 estimates where a compatible size is known,
 such as two 12-egg packs for 13 eggs or one 500 ml bottle for 12 tbsp olive oil.
@@ -210,6 +285,12 @@ Development and preview ports have separate browser storage. Transfer via Settin
 Run `npm run lint`, `npm test`, `npm run build`, `npx playwright install chromium --only-shell`
 and `npm run e2e` before release. CI checks the app and prepares a Pages artifact.
 Successful runs on `main` deploy to GitHub Pages; pull requests only run checks.
+For each new release, bump the package version and prepend one matching entry
+to [src/releases.json](src/releases.json). Group related changes into a few
+short bullets about what users can do or see. The build checks the current
+version and rejects duplicate or empty entries. Settings > About > View
+changelog shows the notes bundled with the deployed app, not commit history.
+Rebuilding the same version does not create another entry.
 In the public repository's Settings > Pages, select GitHub Actions as the source.
 The hosted app lives at `https://rcsecondary.github.io/the-butlers-pantry/`.
 Pantry data stays in each browser; hosting does not add account sync.

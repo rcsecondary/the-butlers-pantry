@@ -1,6 +1,457 @@
 import { expect, test } from "@playwright/test";
 import { choices, filters, matches } from "../src/domain/discovery";
 import { portions, publication, starters } from "../src/domain/recipes";
+import { recipeSharePath } from "../src/domain/sharing";
+
+test("Settings links to the current release and back without a week picker", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	await page.goto("./#settings");
+	const version = await page
+		.locator("dt:text-is('Version') + dd")
+		.textContent();
+	await page.getByRole("link", { name: /View changelog/ }).click();
+	await expect(page).toHaveURL(/#changelog$/);
+	await page.reload();
+	await expect(page.locator("main h2").first()).toHaveText(
+		`Version ${version}`,
+	);
+	await expect(page.locator("main li").first()).toBeVisible();
+	await expect(page.locator(".week-switch")).toHaveCount(0);
+	await page.getByRole("link", { name: /Back to settings/ }).click();
+	await expect(
+		page.getByRole("link", { name: /View changelog/ }),
+	).toBeVisible();
+});
+
+test("phone headers reserve safe-area breathing room without changing desktop spacing", async ({
+	page,
+}) => {
+	await page.goto("./");
+	await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+		"content",
+		/viewport-fit=cover/,
+	);
+	for (const width of [320, 390, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		const geometry = await page.locator("header").evaluate((header) => {
+			const brand = header.querySelector(".brand");
+			if (!brand) throw new Error("Missing brand");
+			return {
+				padding: Number.parseFloat(getComputedStyle(header).paddingTop),
+				clearance:
+					brand.getBoundingClientRect().top -
+					header.getBoundingClientRect().top,
+			};
+		});
+		if (width < 840) {
+			expect(geometry.padding).toBeGreaterThanOrEqual(29);
+			expect(geometry.clearance).toBeGreaterThanOrEqual(29);
+		} else expect(geometry.padding).toBe(16);
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBeLessThanOrEqual(width);
+	}
+});
+
+test("shared recipe pages provide initial preview metadata and open a fresh recipient's planner", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const recipe = starters[0];
+	if (!baseURL) throw new Error("Missing base URL");
+	const link = new URL(recipeSharePath(recipe), baseURL).href;
+	const response = await request.get(link);
+	expect(response.ok()).toBe(true);
+	const html = await response.text();
+	const metadata = await page.evaluate((source) => {
+		const document = new DOMParser().parseFromString(source, "text/html");
+		return Object.fromEntries(
+			Array.from(document.querySelectorAll("meta[property]"), (element) => [
+				element.getAttribute("property"),
+				element.getAttribute("content"),
+			]),
+		);
+	}, html);
+	expect(metadata["og:title"]).toBe(recipe.name);
+	expect(metadata["og:image"]).toBe(publication(recipe)?.photo);
+	expect(metadata["og:description"]).toContain(`Serves ${recipe.servings}`);
+	expect(metadata["og:url"]).toBe(
+		`https://rcsecondary.github.io/the-butlers-pantry/${recipeSharePath(recipe)}`,
+	);
+	await page.goto(link);
+	await expect(page).toHaveURL(new RegExp(`#recipe/${recipe.id}$`));
+	await expect(
+		page.getByRole("heading", { name: recipe.name, exact: true }),
+	).toBeVisible();
+	await expect(page.getByLabel("Servings", { exact: true })).toHaveValue(
+		String(recipe.servings),
+	);
+	await page.reload();
+	await expect(
+		page.getByRole("heading", { name: recipe.name, exact: true }),
+	).toBeVisible();
+	await page.getByRole("button", { name: "Add to plan", exact: true }).click();
+	await page.getByRole("button", { name: "Add to week", exact: true }).click();
+	await expect(page).toHaveURL(/#recipes$/);
+	await expect(
+		page.getByRole("heading", { name: "Recipe book" }),
+	).toBeVisible();
+	await page.reload();
+	await expect(
+		page.getByRole("heading", { name: recipe.name, exact: true, level: 1 }),
+	).toHaveCount(0);
+	await page.getByRole("link", { name: "Planner", exact: true }).click();
+	await expect(page.locator(".week-block").first()).toContainText(recipe.name);
+	await expect(page.getByRole("status")).toContainText("Ready offline", {
+		timeout: 15000,
+	});
+	await page.goto(link);
+	await expect(
+		page.getByRole("heading", { name: recipe.name, exact: true, level: 1 }),
+	).toBeVisible();
+	await page
+		.getByRole("button", { name: "Back to recipes", exact: true })
+		.click();
+	await expect(page).toHaveURL(/#recipes$/);
+});
+
+test("Share stays in the top corner and cooking columns adapt to available space", async ({
+	page,
+}) => {
+	await page.goto("./#recipes");
+	const card = page.locator(".recipe-card").first();
+	for (const panel of [card, page.locator(".recipe-detail")]) {
+		const share = panel.getByRole("button", { name: /^Share / });
+		await expect(share).toBeVisible();
+		await expect(share).toHaveText("");
+		const box = await panel.boundingBox();
+		const icon = await share.boundingBox();
+		if (!box || !icon) throw new Error("Missing share geometry");
+		expect(icon.width).toBe(icon.height);
+		expect(icon.y - box.y).toBeLessThan(40);
+		expect(box.x + box.width - icon.x - icon.width).toBeLessThan(40);
+		if (panel === card) await card.getByText("View recipe").click();
+	}
+	for (const width of [1280, 320]) {
+		await page.setViewportSize({ width, height: 850 });
+		const ingredients = await page.locator(".cook-ingredients").boundingBox();
+		const steps = await page.locator(".cook-directions").boundingBox();
+		if (!ingredients || !steps) throw new Error("Missing cooking panels");
+		if (width === 1280)
+			expect(steps.x).toBeGreaterThan(ingredients.x + ingredients.width);
+		else expect(steps.y).toBeGreaterThan(ingredients.y + ingredients.height);
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBeLessThanOrEqual(width);
+	}
+});
+
+test("recipe sharing copies a canonical link and exposes a selectable link when clipboard access fails", async ({
+	page,
+}) => {
+	const recipe = starters[0];
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "share", {
+			configurable: true,
+			value: undefined,
+		});
+		Object.defineProperty(navigator, "clipboard", {
+			configurable: true,
+			value: {
+				writeText: async (url: string) => {
+					sessionStorage.setItem("copied", url);
+				},
+			},
+		});
+	});
+	await page.goto("./#recipes");
+	const card = page.locator(".recipe-card").filter({
+		has: page.getByRole("heading", { name: recipe.name, exact: true }),
+	});
+	await card
+		.getByRole("button", { name: `Share ${recipe.name}`, exact: true })
+		.click();
+	await expect(page.locator(".save-toast")).toContainText(
+		"Recipe link copied.",
+	);
+	await expect(card.getByText("Recipe link copied.")).toHaveCount(0);
+	const toast = await page.locator(".save-toast").boundingBox();
+	expect(toast?.height).toBeLessThanOrEqual(44);
+	expect(toast?.width).toBeLessThan(200);
+	const copied = await page.evaluate(() => sessionStorage.getItem("copied"));
+	expect(copied).toBe(new URL(recipeSharePath(recipe), page.url()).href);
+	await page.evaluate(() => {
+		Object.defineProperty(navigator, "clipboard", {
+			configurable: true,
+			value: {
+				writeText: async () => {
+					throw new DOMException("Denied", "NotAllowedError");
+				},
+			},
+		});
+	});
+	await card
+		.getByRole("button", { name: `Share ${recipe.name}`, exact: true })
+		.click();
+	await expect(card.getByRole("alert")).toContainText("Could not share");
+	const fallback = card.getByRole("textbox", {
+		name: `Share link for ${recipe.name}`,
+	});
+	await expect(fallback).toHaveValue(copied ?? "");
+	await expect(fallback).toHaveAttribute("readonly", "");
+	await fallback.focus();
+	expect(
+		await fallback.evaluate(
+			(input) =>
+				input instanceof HTMLInputElement &&
+				input.selectionEnd === input.value.length &&
+				input.selectionStart === 0,
+		),
+	).toBe(true);
+});
+
+test("phone instructions prioritize directions and keep navigation labels on one line", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(`./#recipe/${starters[0].id}`);
+	await expect(page.locator(".week-switch")).toBeHidden();
+	const ingredients = page.locator(".cook-ingredients");
+	await expect(ingredients.locator("ul")).toBeHidden();
+	await expect(page.locator(".cook-directions ol li").first()).toBeInViewport();
+	await ingredients.locator("summary").click();
+	await expect(ingredients.locator("ul")).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
+	for (const width of [320, 360, 375, 390, 430, 568, 760]) {
+		await page.setViewportSize({ width, height: 844 });
+		expect(
+			await page.locator("header nav a").evaluateAll(
+				(links) =>
+					links.length === 5 &&
+					links.every((link) => {
+						const range = document.createRange();
+						if (!link.lastChild) return false;
+						range.selectNodeContents(link.lastChild);
+						const text = range.getBoundingClientRect();
+						const box = link.getBoundingClientRect();
+						return (
+							range.getClientRects().length === 1 &&
+							text.left >= box.left &&
+							text.right <= box.right
+						);
+					}),
+			),
+			`Navigation at ${width}px`,
+		).toBe(true);
+	}
+});
+
+test("screen awake feedback leaves cooking controls and servings intact", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		let deny = false;
+		Object.defineProperty(navigator, "wakeLock", {
+			value: {
+				request: async () => {
+					deny = !deny;
+					if (!deny) throw new DOMException("Denied", "NotAllowedError");
+					return Object.assign(new EventTarget(), { release: async () => {} });
+				},
+			},
+		});
+	});
+	await page.goto(`./#recipe/${starters[0].id}`);
+	const awake = page.getByRole("button", { name: "Keep screen awake" });
+	await expect(awake).toBeVisible();
+	await page.evaluate(() => document.fonts.ready);
+	const controls = () =>
+		page.locator(".cook-tools button,.cook-workspace").evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const { x, y, width, height } = node.getBoundingClientRect();
+				return [x, Math.round(y + scrollY), width, height];
+			}),
+		);
+	const toast = page.locator(".save-toast");
+	for (const width of [
+		320, 360, 375, 390, 430, 568, 640, 760, 761, 768, 820, 1024, 1280, 1440,
+		1920,
+	]) {
+		await page.setViewportSize({ width, height: width === 568 ? 320 : 850 });
+		const before = await controls();
+		await awake.press("Enter");
+		await expect(awake).toHaveAttribute("aria-pressed", "true");
+		expect(await controls()).toEqual(before);
+		await awake.press("Enter");
+		await awake.press("Enter");
+		await expect(toast).toContainText("could not keep");
+		expect(await controls()).toEqual(before);
+		expect(
+			await page.locator(".portion-actions label").evaluate((label) => {
+				const text = document.createRange();
+				if (!label.firstChild) return false;
+				text.selectNodeContents(label.firstChild);
+				const input = label.querySelector("input");
+				return (
+					input &&
+					text.getClientRects().length === 1 &&
+					text.getBoundingClientRect().right <
+						input.getBoundingClientRect().left &&
+					document.documentElement.scrollWidth <= innerWidth
+				);
+			}),
+		).toBe(true);
+		expect(
+			await toast.evaluate((el) => {
+				const rect = el.getBoundingClientRect();
+				const nav = document.querySelector("header nav");
+				const limit =
+					nav && getComputedStyle(nav).position === "fixed"
+						? nav.getBoundingClientRect().top
+						: innerHeight;
+				return Math.min(
+					rect.left,
+					innerWidth - rect.right,
+					rect.top,
+					limit - rect.bottom,
+				);
+			}),
+			`Notification clearance at ${width}px`,
+		).toBeGreaterThanOrEqual(0);
+		if (width === 320) {
+			const bar = toast.locator(".toast-clock");
+			const start = await bar.evaluate(
+				(el) => el.getBoundingClientRect().width,
+			);
+			expect(start).toBeGreaterThan(0);
+			await expect
+				.poll(() => bar.evaluate((el) => el.getBoundingClientRect().width))
+				.toBeLessThan(start);
+		}
+		await toast.getByRole("button").click();
+	}
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await awake.press("Enter");
+	await awake.press("Enter");
+	await awake.press("Enter");
+	await expect(toast.locator(".toast-clock")).toHaveCSS(
+		"animation-name",
+		"none",
+	);
+	await expect(toast).toBeHidden();
+});
+
+test("mobile sharing offers choices before copying without the native sheet", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "share", { value: undefined });
+		Object.defineProperty(navigator, "clipboard", {
+			value: {
+				writeText: async (text: string) =>
+					sessionStorage.setItem("copied", text),
+			},
+		});
+	});
+	await page.goto(`./#recipe/${starters[0].id}`);
+	await page.getByRole("button", { name: /^Share / }).click();
+	const sheet = page.getByRole("dialog");
+	await expect(sheet.getByRole("link", { name: "Messages" })).toHaveAttribute(
+		"href",
+		/^sms:/,
+	);
+	await expect(sheet.getByRole("link", { name: "Email" })).toHaveAttribute(
+		"href",
+		/^mailto:/,
+	);
+	expect(
+		await page.evaluate(() => sessionStorage.getItem("copied")),
+	).toBeNull();
+	await sheet.getByText("Copy link").click();
+	expect(await page.evaluate(() => sessionStorage.getItem("copied"))).toBe(
+		new URL(recipeSharePath(starters[0]), page.url()).href,
+	);
+});
+
+for (const outcome of ["shared", "cancelled", "failed"])
+	test(`native recipe sharing handles ${outcome} outcomes`, async ({
+		page,
+	}) => {
+		const recipe = starters[0];
+		await page.addInitScript((result) => {
+			Object.defineProperty(navigator, "share", {
+				configurable: true,
+				value: async (data: ShareData) => {
+					sessionStorage.setItem("shared", JSON.stringify(data));
+					if (result !== "shared")
+						throw new DOMException(
+							result,
+							result === "cancelled" ? "AbortError" : "NotAllowedError",
+						);
+				},
+			});
+		}, outcome);
+		await page.goto(`./#recipe/${recipe.id}`);
+		const share = page.getByRole("button", {
+			name: `Share ${recipe.name}`,
+			exact: true,
+		});
+		await share.click();
+		await expect(share).toBeEnabled();
+		const payload = await page.evaluate(() =>
+			JSON.parse(sessionStorage.getItem("shared") ?? "null"),
+		);
+		expect(payload).toEqual({
+			title: recipe.name,
+			url: new URL(recipeSharePath(recipe), page.url()).href,
+		});
+		if (outcome === "failed")
+			await expect(
+				page.getByRole("textbox", { name: `Share link for ${recipe.name}` }),
+			).toHaveValue(payload.url);
+		else {
+			await expect(page.locator(".recipe-share [role='alert']")).toHaveCount(0);
+			await expect(page.locator(".recipe-share input")).toHaveCount(0);
+		}
+	});
+
+test("invalid shared links are explicit and personal recipe copies are not shareable", async ({
+	page,
+}) => {
+	await page.goto("./#recipe/unknown-recipe");
+	await expect(page.getByRole("alert")).toContainText(
+		"shared recipe was not found",
+	);
+	await page.getByRole("link", { name: "Back to recipes" }).click();
+	const recipe = starters[0];
+	await page.goto(`./#recipe/${recipe.id}`);
+	await expect(
+		page.getByRole("heading", { name: recipe.name, exact: true, level: 1 }),
+	).toBeVisible();
+	await page.getByRole("button", { name: "Make a copy", exact: true }).click();
+	await page.getByRole("button", { name: "Save recipe", exact: true }).click();
+	const card = page.locator(".recipe-card").filter({
+		has: page.getByRole("heading", {
+			name: `${recipe.name} copy`,
+			exact: true,
+		}),
+	});
+	await expect(card).toBeVisible();
+	await expect(card.getByRole("button", { name: /^Share / })).toHaveCount(0);
+	await card.getByRole("button", { name: "View recipe", exact: true }).click();
+	await expect(
+		page.getByRole("heading", {
+			name: `${recipe.name} copy`,
+			exact: true,
+			level: 1,
+		}),
+	).toBeVisible();
+	await expect(page.getByRole("button", { name: /^Share / })).toHaveCount(0);
+});
 
 test("tab favicons and transparent header logo load without duplicated base paths", async ({
 	page,
@@ -20,7 +471,7 @@ test("tab favicons and transparent header logo load without duplicated base path
 		name: "The Butler's Pantry",
 		exact: true,
 	});
-	await expect(brand).toHaveAttribute("href", "#recipes");
+	await expect(brand).toHaveAttribute("href", "#today");
 	const logo = brand.locator("img");
 	await expect(logo).toHaveAttribute(
 		"src",
@@ -188,13 +639,15 @@ test("bookmarks and home-screen installs load correctly sized icons under the ap
 test("an empty week lists recipes alphabetically and combines rating and servings", async ({
 	page,
 }) => {
-	await page.goto("./");
+	await page.goto("./#recipes");
 	const titles = page.locator(".recipe-card h2");
 	await expect(titles).toHaveText(
 		starters.map((r) => r.name).sort((a, b) => a.localeCompare(b)),
 	);
 	await page.getByRole("button", { name: "Filters", exact: true }).click();
-	await page.getByLabel("Publisher rating").selectOption("4.9");
+	await page
+		.getByRole("combobox", { name: "Publisher rating", exact: true })
+		.selectOption("4.9");
 	await page.getByLabel("Serves at least").selectOption("4");
 	const matching = starters.filter(
 		(r) => r.servings >= 4 && (publication(r)?.rating ?? 0) >= 4.9,
@@ -207,7 +660,7 @@ test("an empty week lists recipes alphabetically and combines rating and serving
 });
 
 test("week label and return action stay distinct", async ({ page }) => {
-	await page.goto("./");
+	await page.goto("./#recipes");
 	const bar = page.locator(".week-switch");
 	const dates = bar.locator("strong");
 	const current = await dates.textContent();
@@ -246,8 +699,10 @@ test("select a side with tacos and plan both at the chosen serving size", async 
 	page,
 }) => {
 	await page.setViewportSize({ width: 320, height: 800 });
-	await page.goto("./");
+	await page.goto("./#recipes");
+	await page.locator(".filter-toggle").click();
 	await page.getByRole("button", { name: "Sides", exact: true }).click();
+	await page.keyboard.press("Escape");
 	const cards = page.locator(".recipe-card");
 	for (const name of ["Mashed Potatoes", "Butter-Crisped Smashed Potatoes"]) {
 		await expect(cards.getByRole("heading", { name, exact: true })).toHaveCount(
@@ -255,12 +710,15 @@ test("select a side with tacos and plan both at the chosen serving size", async 
 		);
 	}
 	await expect(cards.filter({ hasText: "Ground Beef Tacos" })).toHaveCount(0);
+	await page.locator(".filter-toggle").click();
 	await page.getByRole("button", { name: "Dinner", exact: true }).click();
+	await page.keyboard.press("Escape");
 	await cards
 		.filter({ hasText: "Ground Beef Tacos" })
 		.getByText("View recipe")
 		.click();
 	await page.getByLabel("Servings", { exact: true }).fill("6");
+	await page.getByText("Add to plan").click();
 	await page.getByRole("checkbox", { name: /Cilantro Lime Rice/ }).check();
 	await page.getByText("Add to week", { exact: true }).click();
 	await page.getByText("View plan").click();
@@ -281,9 +739,10 @@ for (const width of [320, 1280])
 		page,
 	}) => {
 		await page.setViewportSize({ width, height: 800 });
-		await page.goto("./");
+		await page.goto("./#recipes");
 		const cards = page.locator(".recipe-card");
 		const meals = page.getByRole("group", { name: "Meal type", exact: true });
+		if (width === 320) await page.locator(".filter-toggle").click();
 		const shortcuts = page.getByRole("group", {
 			name: "Quick filters",
 			exact: true,
@@ -360,6 +819,17 @@ for (const width of [320, 1280])
 		await expect(
 			page.getByRole("button", { name: "Favorites", exact: true }),
 		).toHaveCount(1);
+		if (width === 320) {
+			await meals.getByRole("button", { name: "Lunch" }).click();
+			await shortcuts.getByRole("button", { name: "30 min or less" }).click();
+			await page.getByRole("button", { name: /Show \d+ recipes/ }).click();
+			await expect(page.getByRole("dialog")).toBeHidden();
+			await expect(cards).toHaveCount(
+				starters.filter((r) => r.quick && r.mealTypes?.includes("Lunch"))
+					.length,
+			);
+			return;
+		}
 		const panel = page.getByRole("region", {
 			name: "Advanced recipe filters",
 			includeHidden: true,
@@ -379,7 +849,7 @@ for (const width of [320, 1280])
 			throw new Error("Missing filter groups");
 		const filterHeight =
 			shortcutBounds.y + shortcutBounds.height - mealBounds.y;
-		expect(filterHeight).toBeLessThan(width === 320 ? 270 : 100);
+		expect(filterHeight).toBeLessThan(100);
 		expect(dividerBounds.y).toBeGreaterThanOrEqual(
 			mealBounds.y + mealBounds.height,
 		);
@@ -491,7 +961,7 @@ for (const width of [320, 1280])
 		page,
 	}) => {
 		await page.setViewportSize({ width, height: 900 });
-		await page.goto("./");
+		await page.goto("./#recipes");
 		await page
 			.getByRole("button", { name: "Filters", exact: true })
 			.press("Enter");
@@ -502,7 +972,8 @@ for (const width of [320, 1280])
 		await expect(
 			panel.getByRole("group", { name: "Cooking methods" }),
 		).toBeVisible();
-		await expect(panel.getByRole("button")).toHaveText(["Clear", "Done"]);
+		const doneLabel = width === 320 ? /Show \d+ recipes/ : /Done/;
+		await expect(panel.getByRole("button")).toHaveText(["Clear", doneLabel]);
 		await page.evaluate(() => document.fonts.ready);
 		const bounds = await panel.boundingBox();
 		if (!bounds) throw new Error("Missing advanced filter panel");
@@ -603,7 +1074,7 @@ for (const width of [320, 1280])
 				.map((r) => r.name)
 				.sort((a, b) => a.localeCompare(b)),
 		);
-		await panel.getByRole("button", { name: "Done", exact: true }).click();
+		await panel.getByRole("button", { name: doneLabel }).click();
 		await expect(panel).toBeHidden();
 		const activeFilters = page.getByRole("button", {
 			name: "Filters, 4 active advanced filters",
@@ -627,7 +1098,7 @@ for (const width of [320, 1280])
 		for (const picker of [include, methods, exclude, avoid])
 			await expect(picker.locator("summary")).toHaveText("Select one or more");
 		await expect(page.locator(".recipe-card")).toHaveCount(starters.length);
-		await expect(panel.getByRole("button")).toHaveText(["Clear", "Done"]);
+		await expect(panel.getByRole("button")).toHaveText(["Clear", doneLabel]);
 		expect(
 			await page.evaluate(() => document.documentElement.scrollWidth),
 		).toBeLessThanOrEqual(width);
@@ -642,7 +1113,7 @@ test("each card displays its own publisher image and fades into the card", async
 			body: '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="400"/>',
 		}),
 	);
-	await page.goto("./");
+	await page.goto("./#recipes");
 	const photos = page.locator(".recipe-card img");
 	await expect(photos).toHaveCount(starters.length);
 	expect(
@@ -699,7 +1170,7 @@ test("offline cards retain ratings and exact publisher links without substitute 
 	context,
 }) => {
 	await page.route("https://**/*", (route) => route.abort());
-	await page.goto("./");
+	await page.goto("./#recipes");
 	await expect(page.getByRole("status")).toContainText("Ready offline", {
 		timeout: 12000,
 	});
@@ -766,7 +1237,7 @@ test("keyboard planning, offline reload and reconnect", async ({
 	page,
 	context,
 }) => {
-	await page.goto("./");
+	await page.goto("./#recipes");
 	await expect(page.getByRole("status")).toContainText("Ready offline", {
 		timeout: 12000,
 	});
@@ -774,6 +1245,7 @@ test("keyboard planning, offline reload and reconnect", async ({
 		await navigator.serviceWorker.ready;
 	});
 	await page.getByText("View recipe").first().press("Enter");
+	await page.getByText("Add to plan").press("Enter");
 	await page.getByText("Add to week").press("Enter");
 	await page.getByRole("link", { name: "Shopping" }).press("Enter");
 	const item = page.getByRole("checkbox").first();
@@ -800,7 +1272,7 @@ test("keyboard planning, offline reload and reconnect", async ({
 });
 test("dismiss import and start a blank recipe on mobile", async ({ page }) => {
 	await page.setViewportSize({ width: 360, height: 740 });
-	await page.goto("./");
+	await page.goto("./#recipes");
 	const trigger = page.getByRole("button", { name: "Import", exact: true });
 	const create = page.getByRole("button", { name: "New recipe" });
 	await expect(trigger).toBeInViewport();
@@ -823,7 +1295,7 @@ test("guided recipe rows preserve measurements and renumber steps without editin
 	page,
 }) => {
 	await page.setViewportSize({ width: 320, height: 800 });
-	await page.goto("./");
+	await page.goto("./#recipes");
 	await page.getByRole("button", { name: "New recipe" }).click();
 	await page.getByLabel("Recipe name").fill("Pepper drizzle");
 	await page.getByLabel("Ingredient 1").fill("HALAPENO");
@@ -851,7 +1323,10 @@ test("guided recipe rows preserve measurements and renumber steps without editin
 	).toBeLessThanOrEqual(320);
 	await page.getByText("Save recipe").click();
 	await page.getByRole("button", { name: "Filters", exact: true }).click();
-	await page.getByLabel("Publisher rating").selectOption("unrated");
+	await page
+		.getByRole("combobox", { name: "Publisher rating", exact: true })
+		.selectOption("unrated");
+	await page.keyboard.press("Escape");
 	await expect(page.locator(".recipe-card h2")).toHaveText(["Pepper drizzle"]);
 	const card = page
 		.locator(".recipe-card")
@@ -874,7 +1349,7 @@ for (const width of [320, 1280])
 		page,
 	}) => {
 		await page.setViewportSize({ width, height: 900 });
-		await page.goto("./");
+		await page.goto("./#recipes");
 		await page.getByRole("button", { name: "New recipe" }).click();
 		const editor = page.locator(".recipe-editor");
 		await page
@@ -1010,7 +1485,7 @@ test("nutrition is read-only and imported values are cleared after changing yiel
 			headers: { "Access-Control-Allow-Origin": "*" },
 		}),
 	);
-	await page.goto("./");
+	await page.goto("./#recipes");
 	await page.getByRole("button", { name: "Import", exact: true }).click();
 	await page.getByLabel("Recipe URL").fill("https://example.org/nutrition");
 	await page.getByRole("button", { name: "Read recipe" }).click();
@@ -1040,7 +1515,7 @@ test("review import and recover blocked source", async ({ page }) => {
 					body: `<script type="application/ld+json">{"@type":"Recipe","name":"Herb tea","recipeIngredient":["1 cup water","1 tea bag"],"recipeInstructions":[{"text":"Brew"}]}</script>`,
 				}),
 	);
-	await page.goto("./");
+	await page.goto("./#recipes");
 	const trigger = page.getByRole("button", { name: "Import", exact: true });
 	await trigger.click();
 	await page.getByLabel("Recipe URL").fill("https://example.org/tea");

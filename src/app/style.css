@@ -89,6 +89,16 @@ svg {
 header {
 	background: #e3f6c5;
 	padding: 1rem max(4%, calc((100% - var(--content)) / 2));
+	padding-left: max(
+		4%,
+		calc((100% - var(--content)) / 2),
+		env(safe-area-inset-left)
+	);
+	padding-right: max(
+		4%,
+		calc((100% - var(--content)) / 2),
+		env(safe-area-inset-right)
+	);
 	border-bottom: 1px solid var(--line);
 }
 .brand {
@@ -187,7 +197,8 @@ main {
 	font-weight: 700;
 }
 .week-switch {
-	display: flex;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: center;
 	justify-content: space-between;
 	background: #eff9e9;
@@ -1012,11 +1023,73 @@ small,
 	font-size: 0.9rem;
 	padding: 0.7rem 0.25rem;
 }
+:where(.recipe-card),
+.dish-heading,
+.recipe-share {
+	position: relative;
+}
+.recipe-card > .recipe-share,
+.dish-heading > .recipe-share {
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: 2;
+}
+.recipe-card > .recipe-share {
+	inset: 0.75rem 0.75rem auto auto;
+}
+.dish-heading:where(:has(.recipe-share)),
+.recipe-card:has(.recipe-share):not(:has(> img)) .recipe-card-header {
+	padding-right: 3.25rem;
+}
+.recipe-share > button.light {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	margin: 0;
+	border-radius: 12px;
+	background: white;
+	color: var(--accent);
+	box-shadow: 0 2px 9px #14322426;
+}
+.recipe-share > button.light:hover {
+	background: var(--mint);
+}
+.recipe-share .light svg {
+	margin: 0;
+	width: 20px;
+	height: 20px;
+}
+.share-feedback {
+	position: absolute;
+	z-index: 3;
+	right: 0;
+	top: calc(100% + 0.4rem);
+	display: grid;
+	gap: 0.5rem;
+	width: min(15rem, 68vw);
+	background: white;
+	padding: 0.75rem;
+	border-radius: 12px;
+	border: 1px solid var(--line);
+	box-shadow: 0 4px 16px #14322426;
+}
+.recipe-share small {
+	font-size: 0.85rem;
+}
+.recipe-share input {
+	width: 100%;
+}
 .week-switch button {
 	background: transparent;
 	color: var(--accent);
 	font-size: 0.9rem;
 	margin: 0;
+}
+.week-switch > .light {
+	min-height: 44px;
 }
 .week-switch button:hover {
 	background: white;
@@ -1054,16 +1127,7 @@ small,
 	padding-top: 1rem;
 }
 .planner-browse {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 0.75rem;
 	margin-bottom: 1rem;
-}
-.planner-range {
-	margin: 0;
-	color: var(--muted);
 }
 .week-title {
 	text-decoration: none;
@@ -1202,8 +1266,9 @@ small,
 .week-menu a:hover {
 	text-decoration: underline;
 }
-.cook-page {
-	max-width: 48rem;
+.cook-page,
+.panel.recipe-detail {
+	max-width: 70rem;
 	margin: 1rem auto;
 }
 .cook-page:has(.dish-jumps) {
@@ -1266,9 +1331,6 @@ small,
 .cook-progress h3 {
 	font-size: 1.15rem;
 	font-weight: 700;
-}
-.cook-progress {
-	margin-top: 1.5rem;
 }
 .cook-progress h3 {
 	margin: 0;
@@ -1544,7 +1606,7 @@ small,
 	header {
 		justify-content: center;
 		gap: 0.5rem;
-		padding-block: 0.85rem 0.35rem;
+		padding-block: calc(1.85rem + env(safe-area-inset-top, 0px)) 0.35rem;
 	}
 	nav {
 		width: 100%;
@@ -1561,7 +1623,7 @@ small,
 		margin: 0;
 	}
 	.week-switch .light {
-		flex: 0 0 44px;
+		width: 44px;
 		padding-inline: 0;
 	}
 	.week-selection {
@@ -1613,9 +1675,6 @@ small,
 	}
 	.recipe-actions button {
 		font-size: 0.84rem;
-	}
-	header {
-		padding-inline: 4%;
 	}
 	article,
 	.panel {

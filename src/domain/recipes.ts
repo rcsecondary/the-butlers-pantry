@@ -150,5 +150,3 @@ export function portions(r: Recipe, n: number) {
 			};
 		});
 }
-/** Round only at presentation time. */
-export const fmt = (n: number) => Number(n.toPrecision(5)).toString();

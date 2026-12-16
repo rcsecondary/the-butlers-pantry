@@ -1,5 +1,19 @@
 import { z } from "zod";
 
+/** Mute remains readable for older profiles; new settings use timerMuted separately. */
+export const timerTone = z.enum([
+	"Beep",
+	"Bell",
+	"Chime",
+	"Harp",
+	"Kalimba",
+	"Kitchen timer",
+	"Marimba",
+	"Music box",
+	"Mute",
+	"Wind chimes",
+]);
+
 const text = z.string().trim().min(1);
 const servings = z.number().int().positive().max(999);
 const minutes = z.number().int().nonnegative().nullable();
@@ -47,6 +61,19 @@ const unique = (items: { id: string }[]) =>
 	new Set(items.map((i) => i.id)).size === items.length;
 export const schema = z.object({
 	version: z.literal(1),
+	household: servings.optional(),
+	noPork: z.boolean().optional(),
+	exclusions: z.string().optional(),
+	startToday: z.boolean().optional(),
+	timerSound: timerTone.optional(),
+	timerMuted: z.boolean().optional(),
+	timerVolume: z.number().int().min(0).max(100).optional(),
+	journal: z
+		.record(
+			text,
+			z.object({ note: z.string(), rating: z.number().int().min(0).max(5) }),
+		)
+		.optional(),
 	recipes: z.array(recipeSchema).refine(unique),
 	favorites: z.array(text),
 	entries: z.array(entry).refine(unique),

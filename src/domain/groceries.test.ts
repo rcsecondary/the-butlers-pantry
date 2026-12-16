@@ -1,8 +1,26 @@
 import { expect, test } from "vitest";
-import { groceries, purchase, reconcile, shoppingList } from "./groceries";
+import {
+	cookingMeasure,
+	groceries,
+	purchase,
+	reconcile,
+	shoppingList,
+} from "./groceries";
 import { initial } from "./model";
 import { blank } from "./recipes";
 import { week } from "./week";
+
+test("cooking uses kitchen fractions and measurable quantities after scaling", () => {
+	expect(cookingMeasure(1 / 3, "cup")).toBe("1/3 cup");
+	expect(cookingMeasure(1.75, "cup")).toBe("1 3/4 cups");
+	expect(cookingMeasure(0.5, "")).toBe("1/2");
+	expect(cookingMeasure(1 / 16, "cup")).toBe("1 tbsp");
+	expect(cookingMeasure(1 / 12, "tbsp")).toBe("1/4 tsp");
+	expect(cookingMeasure(0.01, "tsp")).toBe("< 1/8 tsp");
+	expect(cookingMeasure(1 / 3, "kg")).toBe("≈ 333 g");
+	expect(cookingMeasure(1 / 3, "g")).toBe("≈ 0.33 g");
+	expect(cookingMeasure(0.001, "ml")).toBe("< 0.01 ml");
+});
 
 test("shop by product form before flavor, including aliases and unfamiliar products", () => {
 	const days = week("2026-12-14", initial.start);

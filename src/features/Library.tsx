@@ -8,33 +8,34 @@ import {
 	TriangleAlert,
 	Utensils,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { filters, isBigBatch, matches } from "../domain/discovery";
 import { importPage } from "../domain/exchange";
 import {
-	enabledSlots,
 	mealTypes,
 	type Pantry,
 	type Recipe,
 	recipeSchema,
 	type Save,
 } from "../domain/model";
-import { suggestSides } from "../domain/pairings";
 import {
 	blank,
-	fmt,
 	inferRecipeMetadata,
-	portions,
-	publication,
 	recipeCategories,
 	specialtyTools,
 	starters,
 } from "../domain/recipes";
-import { rank, today } from "../domain/week";
+import { today } from "../domain/week";
+import { AddToPlan } from "./AddToPlan";
+import { Instructions } from "./Instructions";
+import { orderedRecipes, sortOptions, useLibraryView } from "./libraryView";
+import { RecipeJournal } from "./RecipeJournal";
+import "./library.css";
 import { RecipeCategories } from "./RecipeCategories";
 import { RecipeFilters } from "./RecipeFilters";
 import { RecipeRows } from "./RecipeRows";
 import { RecipePhoto, RecipeSource } from "./RecipeSource";
+import { ShareRecipe } from "./ShareRecipe";
 
 function showImportDialog(dialog: HTMLDialogElement | null) {
 	dialog?.showModal();
@@ -310,140 +311,90 @@ export function Editor({
 		</form>
 	);
 }
-/** Track progress independently per dish, scaling from the original yield. */
-export function Instructions({ r, n }: { r: Recipe; n: number }) {
-	const [done, setDone] = useState<number[]>([]);
-	const steps = r.steps.split("\n").filter((s) => s.trim());
-	return (
-		<div className="cook-guide">
-			<div className="cook-times">
-				<span>
-					<Clock aria-hidden="true" /> {r.prep ?? "?"} min prep
-				</span>
-				<span>{r.cook ?? "?"} min cook</span>
-				{r.method && (
-					<span className="tag" data-method={r.method}>
-						{r.method}
-					</span>
-				)}
-			</div>
-			<p className={r.special ? "recipe-warning" : undefined}>
-				{r.special ? "Specialty equipment" : "Equipment"}:{" "}
-				{r.tools || "Unknown"}
-			</p>
-			<details open className="cook-ingredients">
-				<summary>Ingredients</summary>
-				{n !== r.servings && (
-					<p>
-						Only recognized quantities scale. Check unmeasured items and amounts
-						in the steps.
-					</p>
-				)}
-				<ul>
-					{portions(r, n).map((i, index) => (
-						// biome-ignore lint/suspicious/noArrayIndexKey: Snapshot order is fixed and identical lines can repeat.
-						<li key={`${index}:${i.raw}`}>
-							<label>
-								<input type="checkbox" />
-								<span>
-									{i.amount
-										? [fmt(i.amount), i.unit, i.name].filter(Boolean).join(" ")
-										: i.raw}
-								</span>
-							</label>
-						</li>
-					))}
-				</ul>
-			</details>
-			<div className="row cook-progress">
-				<h3>Directions</h3>
-				<small aria-live="polite">
-					{done.length} of {steps.length} done
-				</small>
-			</div>
-			<ol>
-				{steps.map((s, i) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: Step numbers identify repeated instructions in a fixed snapshot.
-					<li key={`${i}:${s}`}>
-						<label>
-							<input
-								type="checkbox"
-								checked={done.includes(i)}
-								onChange={(e) =>
-									setDone(
-										e.target.checked
-											? [...done, i]
-											: done.filter((step) => step !== i),
-									)
-								}
-							/>
-							<span>{s}</span>
-						</label>
-					</li>
-				))}
-			</ol>
-			<p className="cook-note">
-				Nutrition per serving: {r.nutrition || "Not available"}
-			</p>
-			{r.source && (
-				<p>
-					{publication(r)
-						? `Adapted from ${publication(r)?.publisher}.`
-						: `Source: ${r.source}`}
-				</p>
-			)}
-		</div>
-	);
-}
 /** Search and manage the library without mutating bundled recipes. */
 export function Library({
 	data,
 	save,
 	days,
+	recipeId,
 }: {
 	data: Pantry;
 	save: Save;
 	days: string[];
+	recipeId?: string;
 }) {
-	const [f, filter] = useState(filters);
+	const sharedRecipe = recipeId
+		? starters.find((recipe) => encodeURIComponent(recipe.id) === recipeId)
+		: undefined;
+	const { f, filter, sort, sortBy, snapshot } = useLibraryView(data, days[0]);
+	const back = useRef<{ id: string; top: number } | null>(null);
+	const [planning, plan] = useState<Recipe>();
 	const [draft, edit] = useState<Recipe>();
 	const [importing, setImporting] = useState(false);
-	const [selected, open] = useState<Recipe>();
-	const [n, scale] = useState(4);
-	const [notice, notify] = useState("");
+	const [selected, open] = useState<Recipe | undefined>(sharedRecipe);
+	const [n, scale] = useState(sharedRecipe?.servings ?? 4);
+	const [notice, notify] = useState<{
+		message: string;
+		start: string;
+		id: string;
+	}>();
 	const recipes = useMemo(() => [...data.recipes, ...starters], [data.recipes]);
-	const past = days[6] < today();
-	function add(recipe: Recipe, servings: number, sides: Recipe[] = []) {
-		const slots = enabledSlots(data.slots);
-		const slot =
-			slots.find((s) => s === f.meal) ??
-			recipe.mealTypes?.find((s) => slots.some((slot) => slot === s)) ??
-			slots.at(-1);
-		if (!slot)
-			return alert("Enable a meal slot in Settings before adding meals.");
-		save({
-			entries: [
-				...data.entries,
-				...[recipe, ...sides].map((dish) => ({
-					recipe: dish,
-					servings,
-					id: crypto.randomUUID(),
-					slot,
-					date: days[3],
-					weekOnly: true,
-				})),
-			],
-		});
-		notify(
-			`Added ${[recipe, ...sides].map((dish) => dish.name).join(", ")} to the week of ${days[0]}`,
-		);
+	useEffect(() => {
+		open(sharedRecipe);
+		if (sharedRecipe) scale(sharedRecipe.servings);
+	}, [sharedRecipe]);
+	useLayoutEffect(() => {
+		if (selected || planning || !back.current) return;
+		const { id, top } = back.current;
+		back.current = null;
+		const button = document.getElementById(`view-${id}`);
+		if (button) {
+			button.focus({ preventScroll: true });
+			window.scrollBy(0, button.getBoundingClientRect().top - top);
+		}
+	}, [selected, planning]);
+	function closeRecipe() {
 		open(undefined);
+		if (recipeId) location.hash = "recipes";
 	}
+	const past = days[6] < today();
+	const dialog = planning && (
+		<AddToPlan
+			data={data}
+			recipe={planning}
+			recipes={recipes}
+			f={f}
+			initialServings={selected ? n : planning.servings}
+			days={days}
+			close={() => plan(undefined)}
+			add={(entries, start) => {
+				save({ entries: [...data.entries, ...entries] });
+				const main = entries[0];
+				notify({
+					start,
+					id: main.id,
+					message: `Added ${entries.map((entry) => entry.recipe.name).join(", ")} to ${main.weekOnly ? `the week of ${start}` : main.date} · ${main.slot}`,
+				});
+				plan(undefined);
+				closeRecipe();
+			}}
+		/>
+	);
 	function store(r: Recipe) {
 		save({ recipes: [r, ...data.recipes.filter((x) => x.id !== r.id)] });
 		edit(undefined);
-		open(undefined);
+		closeRecipe();
 	}
+	if (recipeId !== undefined && !sharedRecipe)
+		return (
+			<div className="panel">
+				<h1>Recipe unavailable</h1>
+				<p role="alert">
+					This shared recipe was not found. No recipes or plans were changed.
+				</p>
+				<a href="#recipes">Back to recipes</a>
+			</div>
+		);
 	if (draft)
 		return (
 			<Editor
@@ -454,97 +405,80 @@ export function Library({
 			/>
 		);
 	if (selected) {
-		const suggestions = suggestSides(selected, recipes, f);
+		const validServings = n >= 1 && n <= 999 && Number.isInteger(n);
 		return (
-			<article className="panel">
-				<button type="button" className="light" onClick={() => open(undefined)}>
-					Back to recipes
-				</button>
-				<h1>{selected.name}</h1>
-				<RecipePhoto recipe={selected} />
-				<RecipeSource recipe={selected} />
-				<label>
-					Servings{" "}
-					<input
-						type="number"
-						min={1}
-						max={999}
-						value={n || ""}
-						onChange={(e) => scale(Number(e.target.value))}
-					/>
-				</label>
-				{n >= 1 && n <= 999 && Number.isInteger(n) ? (
-					<>
-						<form
-							onSubmit={(event) => {
-								event.preventDefault();
-								if (past) return;
-								const ids = new FormData(event.currentTarget).getAll("side");
-								add(
-									selected,
-									n,
-									suggestions
-										.filter(({ side }) => ids.includes(side.id))
-										.map(({ side }) => side),
-								);
-							}}
+			<article className="panel recipe-detail">
+				{dialog}
+				<div className="cook-nav">
+					<button type="button" className="light" onClick={closeRecipe}>
+						Back to recipes
+					</button>
+					<ShareRecipe key={selected.id} recipe={selected} />
+				</div>
+				<div className="recipe-intro">
+					<RecipePhoto recipe={selected} />
+					<div>
+						<h1>{selected.name}</h1>
+						<RecipeSource recipe={selected} />
+					</div>
+					<div className="portion-actions">
+						<label>
+							Servings{" "}
+							<input
+								type="number"
+								min={1}
+								max={999}
+								value={n || ""}
+								onChange={(e) => scale(Number(e.target.value))}
+							/>
+						</label>
+						<button
+							type="button"
+							disabled={!validServings}
+							aria-haspopup="dialog"
+							onClick={() => plan(selected)}
 						>
-							{suggestions.length > 0 && (
-								<fieldset className="pairings">
-									<legend>Suggested sides</legend>
-									{!past && (
-										<small>
-											Optional · Each side serves {n} and goes on the same
-											week's shopping list.
-										</small>
-									)}
-									{suggestions.map(({ side, reason, time }) => (
-										<label key={side.id}>
-											<input
-												type="checkbox"
-												name="side"
-												value={side.id}
-												disabled={past}
-											/>
-											<span>
-												{side.name}
-												{time !== null ? ` · ${time} min` : ""}
-												<small>{reason}</small>
-											</span>
-										</label>
-									))}
-								</fieldset>
-							)}
-							{!past && <button type="submit">Add to week</button>}
-						</form>
-						<Instructions r={selected} n={n} />
-					</>
+							Add to plan
+						</button>
+					</div>
+				</div>
+				{validServings ? (
+					<Instructions r={selected} n={n} />
 				) : (
 					<p>Enter 1 to 999 whole servings.</p>
 				)}
-				<button
-					type="button"
-					onClick={() =>
-						edit({ ...selected, id: "", name: `${selected.name} copy` })
-					}
-				>
-					Make a copy
-				</button>
-				{data.recipes.includes(selected) && (
-					<>
-						{" "}
-						<button type="button" onClick={() => edit(selected)}>
-							Edit
-						</button>{" "}
-						<button
-							type="button"
-							className="light"
-							onClick={() => store({ ...selected, archived: true })}
-						>
-							Archive
-						</button>
-					</>
-				)}
+				<RecipeJournal
+					key={selected.id}
+					data={data}
+					save={save}
+					id={selected.id}
+				/>
+				<div className="recipe-management">
+					<button
+						type="button"
+						className="light"
+						onClick={() =>
+							edit({ ...selected, id: "", name: `${selected.name} copy` })
+						}
+					>
+						Make a copy
+					</button>
+					{data.recipes.includes(selected) && (
+						<>
+							{" "}
+							<button type="button" onClick={() => edit(selected)}>
+								Edit
+							</button>{" "}
+							<button
+								type="button"
+								className="light"
+								onClick={() => store({ ...selected, archived: true })}
+							>
+								Archive
+							</button>
+						</>
+					)}
+				</div>
 			</article>
 		);
 	}
@@ -556,6 +490,7 @@ export function Library({
 	);
 	return (
 		<>
+			{dialog}
 			<div className="row library-heading">
 				<h1>Recipe book</h1>
 				<div className="row library-actions">
@@ -584,13 +519,11 @@ export function Library({
 				/>
 			)}
 			{past && (
-				<p>
-					Past week · Read-only. Select this week or a future week to add meals.
-				</p>
+				<p>Past week · Read-only. Add to plan starts with the current week.</p>
 			)}
-			{!past && notice && (
+			{notice && data.entries.some((entry) => entry.id === notice.id) && (
 				<p aria-live="polite">
-					{notice} / <a href={`#week/${days[0]}`}>View plan</a>
+					{notice.message} / <a href={`#week/${notice.start}`}>View plan</a>
 				</p>
 			)}
 			<section className="library-tools">
@@ -598,119 +531,167 @@ export function Library({
 					recipes={recipes}
 					f={f}
 					filter={filter}
-					empty={!shown.length}
+					count={shown.length}
 				/>
 			</section>
-			<div className="row">
+			<div className="row library-results">
 				<p aria-live="polite">{shown.length} recipes</p>
+				<label>
+					Sort by
+					<select
+						value={sort}
+						onChange={(event) =>
+							sortBy(sortOptions[event.target.selectedIndex])
+						}
+					>
+						{sortOptions.map((option) => (
+							<option key={option}>{option}</option>
+						))}
+					</select>
+				</label>
 				<button type="button" className="link" onClick={() => filter(filters)}>
 					Reset filters
 				</button>
 			</div>
+			{!shown.length && (
+				<div className="panel library-empty">
+					<h2>
+						{f.favorites && !data.favorites.length
+							? "No favorites yet"
+							: "No matching recipes"}
+					</h2>
+					<p>
+						{f.favorites && !data.favorites.length
+							? "Choose the heart on a recipe to save it here."
+							: "Try a shorter search or remove a filter above."}
+					</p>
+					<button type="button" onClick={() => filter(filters)}>
+						Show all recipes
+					</button>
+				</div>
+			)}
 			<div className="grid">
-				{rank(
-					shown,
-					data.entries.filter((e) => days.includes(e.date)),
-				).map(({ r, shared, repeat }) => {
-					const liked = data.favorites.includes(r.id);
-					return (
-						<article className="recipe-card" key={r.id}>
-							<RecipePhoto recipe={r} />
-							<div className="row recipe-card-header">
-								<h2>{r.name}</h2>
-								<button
-									type="button"
-									className="link"
-									aria-label={`Favorite ${r.name}`}
-									aria-pressed={liked}
-									onClick={() =>
-										save({
-											favorites: liked
-												? data.favorites.filter((x) => x !== r.id)
-												: [...data.favorites, r.id],
-										})
-									}
-								>
-									<Heart fill={liked ? "currentColor" : "none"} />
-								</button>
-							</div>
-							<p className="recipe-stats">
-								<span>
-									<Clock /> {r.prep ?? "?"} min prep · {r.cook ?? "?"} min cook
-								</span>
-								<span>
-									<Utensils /> {r.servings}{" "}
-									{r.servings === 1 ? "serving" : "servings"}
-								</span>
-							</p>
-							<div className="recipe-badges">
-								<span className="tag" data-method={r.method.trim()}>
-									{r.method || "Method unknown"}
-								</span>
-								{r.mealTypes?.length || r.quick || isBigBatch(r) ? (
+				{orderedRecipes(shown, data, days, sort, snapshot).map(
+					({ r, shared, repeat }) => {
+						const liked = data.favorites.includes(r.id);
+						return (
+							<article className="recipe-card" key={r.id}>
+								<ShareRecipe recipe={r} />
+								<RecipePhoto recipe={r} />
+								<div className="row recipe-card-header">
+									<h2>{r.name}</h2>
+									<button
+										type="button"
+										className="link"
+										aria-label={`Favorite ${r.name}`}
+										aria-pressed={liked}
+										onClick={() =>
+											save({
+												favorites: liked
+													? data.favorites.filter((x) => x !== r.id)
+													: [...data.favorites, r.id],
+											})
+										}
+									>
+										<Heart fill={liked ? "currentColor" : "none"} />
+									</button>
+								</div>
+								<p className="recipe-stats">
+									<span>
+										<Clock /> {r.prep ?? "?"} min prep · {r.cook ?? "?"} min
+										cook
+									</span>
+									<span>
+										<Utensils /> {r.servings}{" "}
+										{r.servings === 1 ? "serving" : "servings"}
+									</span>
+								</p>
+								<div className="recipe-badges">
+									<span className="tag" data-method={r.method.trim()}>
+										{r.method || "Method unknown"}
+									</span>
+									{r.mealTypes?.length || r.quick || isBigBatch(r) ? (
+										<small>
+											{[
+												...(r.mealTypes ?? []),
+												r.quick ? "Quick" : "",
+												isBigBatch(r) ? "Big Batch" : "",
+											]
+												.filter(Boolean)
+												.join(" · ")}
+										</small>
+									) : null}
+								</div>
+								{r.special && (
+									<small className="recipe-warning" title={r.tools}>
+										<TriangleAlert aria-hidden="true" size={15} />
+										Requires{" "}
+										{specialtyTools(r.tools)?.join(", ") ??
+											"specialty equipment"}
+									</small>
+								)}
+								{(r.cook === null ||
+									!r.tools ||
+									!r.method ||
+									r.prep === null) && (
+									<small className="recipe-warning">
+										<TriangleAlert aria-hidden="true" />
+										Incomplete details
+									</small>
+								)}
+								{repeat ? (
 									<small>
-										{[
-											...(r.mealTypes ?? []),
-											r.quick ? "Quick" : "",
-											isBigBatch(r) ? "Big Batch" : "",
-										]
-											.filter(Boolean)
-											.join(" · ")}
+										<CalendarCheck aria-hidden="true" />
+										Already planned
+									</small>
+								) : shared.length ? (
+									<small className="recipe-reuse">
+										<RefreshCw aria-hidden="true" />
+										Reuses {shared.length}{" "}
+										{shared.length === 1 ? "ingredient" : "ingredients"} from
+										other meals this week
 									</small>
 								) : null}
-							</div>
-							{r.special && (
-								<small className="recipe-warning" title={r.tools}>
-									<TriangleAlert aria-hidden="true" size={15} />
-									Requires{" "}
-									{specialtyTools(r.tools)?.join(", ") ?? "specialty equipment"}
-								</small>
-							)}
-							{(r.cook === null ||
-								!r.tools ||
-								!r.method ||
-								r.prep === null) && (
-								<small className="recipe-warning">
-									<TriangleAlert aria-hidden="true" />
-									Incomplete details
-								</small>
-							)}
-							{repeat ? (
-								<small>
-									<CalendarCheck aria-hidden="true" />
-									Already planned
-								</small>
-							) : shared.length ? (
-								<small className="recipe-reuse">
-									<RefreshCw aria-hidden="true" />
-									Reuses {shared.length}{" "}
-									{shared.length === 1 ? "ingredient" : "ingredients"} from
-									other meals this week
-								</small>
-							) : null}
-							<RecipeSource recipe={r} />
-							<div className="recipe-actions">
-								<button
-									type="button"
-									className="light"
-									onClick={() => {
-										open(r);
-										scale(r.servings);
-										window.scrollTo(0, 0);
-									}}
-								>
-									View recipe
-								</button>
-								{!past && (
-									<button type="button" onClick={() => add(r, r.servings)}>
-										<Plus />
-										Add to week
-									</button>
+								<RecipeSource recipe={r} />
+								{!!data.journal?.[r.id]?.rating && (
+									<small>My rating: {data.journal[r.id].rating} / 5</small>
 								)}
-							</div>
-						</article>
-					);
-				})}
+								<div className="recipe-actions">
+									<button
+										type="button"
+										className="light"
+										id={`view-${r.id}`}
+										onClick={(event) => {
+											back.current = {
+												id: r.id,
+												top: event.currentTarget.getBoundingClientRect().top,
+											};
+											open(r);
+											scale(r.servings);
+											window.scrollTo(0, 0);
+										}}
+									>
+										View recipe
+									</button>
+									<button
+										type="button"
+										aria-haspopup="dialog"
+										onClick={(event) => {
+											back.current = {
+												id: r.id,
+												top: event.currentTarget.getBoundingClientRect().top,
+											};
+											plan(r);
+										}}
+									>
+										<Plus />
+										Add to plan
+									</button>
+								</div>
+							</article>
+						);
+					},
+				)}
 			</div>
 			{data.recipes
 				.filter((x) => x.archived)

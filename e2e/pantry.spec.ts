@@ -40,6 +40,728 @@ async function restoreProfile(page: Page, profile: string) {
 	await expect(page.getByRole("status")).toContainText("Local only");
 }
 
+test("Today respects local dates, saved defaults and bottom navigation", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 740 });
+	const recipe = {
+		...blank,
+		id: "test",
+		name: "Garden salad",
+		ingredients: "1 cucumber",
+		steps: "Slice.",
+	};
+	const entries = ["main", "side", "flex"].map((id) => ({
+		id,
+		date: today(),
+		recipe: { ...recipe, name: id },
+		slot: "Lunch",
+		weekOnly: id === "flex",
+		servings: 2,
+	}));
+	await restoreProfile(page, JSON.stringify({ ...initial, entries }));
+	await page.getByLabel("Household size").fill("3");
+	await page.getByLabel("No pork by default").check();
+	await expect(page.getByLabel("Start page")).toHaveValue("today");
+	await page.getByText("Save preferences").click();
+	await expect(page.getByText("Preferences saved")).toBeVisible();
+	await page.goto("./");
+	await page.reload();
+	await expect(
+		page.getByRole("heading", { name: "Today's menu" }),
+	).toBeVisible();
+	await expect(page.locator(".today-dish strong")).toHaveText(["main", "side"]);
+	await expect(page.getByRole("navigation")).toHaveCSS("position", "fixed");
+	await page.getByText("Start cooking").click();
+	await expect(page.locator(".cook-dish")).toHaveCount(2);
+	await page.getByRole("link", { name: "Recipes", exact: true }).click();
+	await expect(
+		page
+			.locator(".recipe-card")
+			.filter({ hasText: "Chicken and Bacon Tagliatelle" }),
+	).toHaveCount(0);
+	const original = starters.find((r) => r.name === "Margherita Pizza");
+	if (!original || original.servings === 3)
+		throw Error("Expected a different yield");
+	const pizza = page.locator(".recipe-card").filter({ hasText: original.name });
+	await expect(pizza.locator(".recipe-stats")).toContainText(
+		`${original.servings} servings`,
+	);
+	await pizza.getByText("View recipe").click();
+	const servings = page.getByLabel("Servings", { exact: true });
+	await expect(servings).toHaveValue(String(original.servings));
+	await servings.fill("2");
+	await page.getByText("Add to plan").click();
+	await expect(page.getByRole("dialog").getByRole("spinbutton")).toHaveValue(
+		"2",
+	);
+});
+
+test("Today previews the next week and respects a saved Recipes start page", async ({
+	page,
+}) => {
+	await page.clock.setFixedTime(new Date(2026, 11, 19, 12));
+	await page.goto("./");
+	await expect(
+		page.getByRole("heading", { name: "Today's menu" }),
+	).toBeVisible();
+	const entries = ["Soup", "Toast", "Salad", "Later"].map((name, i) => ({
+		id: name,
+		date: i === 3 ? "2026-12-26" : "2026-12-20",
+		slot: i === 1 ? "Breakfast" : "Lunch",
+		servings: 2,
+		recipe: {
+			...blank,
+			id: name,
+			name,
+			ingredients: "1 carrot",
+			steps: "Slice.",
+		},
+	}));
+	await restoreProfile(page, JSON.stringify({ ...initial, entries }));
+	await page.goto("./");
+	const preview = page.getByRole("complementary", { name: "Coming up" });
+	await expect(preview.locator(".upcoming-slot")).toHaveText([
+		/Breakfast.*Toast/,
+		/Lunch.*Soup.*Salad/,
+	]);
+	for (const width of [320, 1280]) {
+		await page.setViewportSize({ width, height: 850 });
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBeLessThanOrEqual(width);
+	}
+	await preview.getByRole("link", { name: "Tomorrow" }).click();
+	await expect(page).toHaveURL(/#week\/2026-12-20\/day$/);
+	await page.goto("./#settings");
+	await page.getByLabel("Start page").selectOption("recipes");
+	await page.getByText("Save preferences").click();
+	await expect(page.getByText("Preferences saved")).toBeVisible();
+	await page.goto("./");
+	await page.reload();
+	await expect(
+		page.getByRole("heading", { name: "Recipe book" }),
+	).toBeVisible();
+	await page.goto("./#today");
+	await expect(preview).toBeVisible();
+});
+
+test("Today keeps an empty shopping list visible as its own section", async ({
+	page,
+}) => {
+	await page.goto("./#today");
+	const shopping = page.getByRole("region", {
+		name: "This week's shopping",
+		exact: true,
+	});
+	await expect(shopping).toContainText("Your list is empty");
+	await expect(shopping).not.toContainText("All done!");
+	await expect(shopping.getByRole("progressbar")).toHaveCount(0);
+	const comingUp = page.getByRole("complementary", { name: "Coming up" });
+	await expect(
+		comingUp.getByRole("heading", { name: "This week's shopping" }),
+	).toHaveCount(0);
+	for (const width of [320, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		const shoppingBounds = await shopping.boundingBox();
+		const upcomingBounds = await comingUp.boundingBox();
+		const mealBounds = await page
+			.getByRole("region", { name: "Today's meals", exact: true })
+			.boundingBox();
+		if (!shoppingBounds || !upcomingBounds || !mealBounds)
+			throw new Error("Missing Today summary cards");
+		expect(shoppingBounds.y + shoppingBounds.height).toBeLessThanOrEqual(
+			upcomingBounds.y,
+		);
+		expect(mealBounds.y + mealBounds.height).toBeLessThanOrEqual(
+			upcomingBounds.y,
+		);
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBeLessThanOrEqual(width);
+	}
+	await shopping
+		.getByRole("button", { name: "Open shopping list", exact: true })
+		.click();
+	await expect(
+		page.getByRole("heading", { name: "Shopping list", exact: true }),
+	).toBeVisible();
+});
+
+for (const width of [320, 1280])
+	test(`Today prioritizes meals, upcoming days and concise shopping status at ${width}px`, async ({
+		page,
+	}) => {
+		await page.clock.setFixedTime(new Date(2026, 11, 19, 12));
+		await page.setViewportSize({ width, height: 900 });
+		const recipe = {
+			...blank,
+			id: "shopping-preview",
+			name: "Pantry lunch",
+			servings: 1,
+			ingredients:
+				"1 egg\n1 tbsp olive oil\n1 cup olive oil\n1 carrot\n1 onion",
+			steps: "Cook.",
+		};
+		await restoreProfile(
+			page,
+			JSON.stringify({
+				...initial,
+				entries: [
+					{
+						id: "current",
+						date: "2026-12-19",
+						slot: "Lunch",
+						servings: 1,
+						recipe,
+					},
+					{
+						id: "breakfast",
+						date: "2026-12-19",
+						slot: "Breakfast",
+						servings: 1,
+						recipe: {
+							...recipe,
+							id: "breakfast",
+							name: "Breakfast eggs",
+							ingredients: "1 egg",
+						},
+					},
+					{
+						id: "dinner",
+						date: "2026-12-19",
+						slot: "Dinner",
+						servings: 1,
+						recipe: {
+							...recipe,
+							id: "dinner",
+							name: "Dinner onions",
+							ingredients: "1 onion",
+						},
+					},
+					{
+						id: "future",
+						date: "2026-12-20",
+						slot: "Lunch",
+						servings: 1,
+						recipe: {
+							...recipe,
+							id: "future",
+							name: "Next week's meal",
+							ingredients: "1 banana",
+						},
+					},
+				],
+				extras: [
+					{ id: "soap", date: "2026-12-19", name: "Soap", done: false },
+					{ id: "sponges", date: "2026-12-19", name: "Sponges", done: true },
+					{
+						id: "next",
+						date: "2026-12-20",
+						name: "Next week treats",
+						done: false,
+					},
+				],
+			}),
+		);
+		await page.goto("./#shop");
+		await page.getByRole("button", { name: "Next week", exact: true }).click();
+		await expect(
+			page.getByRole("checkbox", { name: /Next week treats/ }),
+		).toBeVisible();
+		await page.getByRole("link", { name: "Today", exact: true }).click();
+		const shopping = page.getByRole("region", {
+			name: "This week's shopping",
+			exact: true,
+		});
+		await expect(shopping).toContainText("5 items left");
+		await expect(shopping.getByRole("list")).toHaveCount(0);
+		await expect(shopping.getByRole("progressbar")).toHaveCount(0);
+		await expect(shopping).not.toContainText("olive oil");
+		await expect(shopping).not.toContainText("Sponges");
+		await expect(shopping).not.toContainText("Next week treats");
+		const meals = page.getByRole("region", {
+			name: "Today's meals",
+			exact: true,
+		});
+		const cards = meals.locator("article");
+		await expect(cards).toHaveCount(3);
+		await page.evaluate(() => document.fonts.ready);
+		const mealBounds = await meals.boundingBox();
+		const upcomingBounds = await page
+			.getByRole("complementary", { name: "Coming up" })
+			.boundingBox();
+		const boxes = await cards.evaluateAll((cards) =>
+			cards.map((card) => {
+				const { x, y, bottom } = card.getBoundingClientRect();
+				return { x, y, bottom };
+			}),
+		);
+		if (!mealBounds || !upcomingBounds)
+			throw new Error("Missing Today sections");
+		expect(mealBounds.y + mealBounds.height).toBeLessThanOrEqual(
+			upcomingBounds.y,
+		);
+		if (width === 320) {
+			expect(boxes[0].x).toBe(boxes[1].x);
+			expect(boxes[0].bottom).toBeLessThanOrEqual(boxes[1].y);
+		} else {
+			expect(boxes[0].y).toBe(boxes[1].y);
+			expect(boxes[1].x).toBeGreaterThan(boxes[0].x);
+		}
+		await shopping
+			.getByRole("button", { name: "Open shopping list", exact: true })
+			.click();
+		await expect(
+			page.getByRole("checkbox", { name: /Soap/, exact: true }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("checkbox", { name: /Next week treats/ }),
+		).toHaveCount(0);
+		const pending = page.locator(
+			".grocery input:not(:checked), .shopping-extra input:not(:checked)",
+		);
+		for (let remaining = 5; remaining > 0; remaining--) {
+			await expect(pending).toHaveCount(remaining);
+			await pending.first().check();
+		}
+		await page.getByRole("link", { name: "Today", exact: true }).click();
+		await expect(shopping).toContainText("All done!");
+		await expect(shopping.getByRole("list")).toHaveCount(0);
+		await page.reload();
+		await expect(shopping).toContainText("All done!");
+		await shopping
+			.getByRole("button", { name: "Open shopping list", exact: true })
+			.click();
+		await page.locator(".grocery input:checked").first().uncheck();
+		await page.getByRole("link", { name: "Today", exact: true }).click();
+		await expect(shopping).toContainText("1 item left");
+		await expect(shopping).not.toContainText("All done!");
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBeLessThanOrEqual(width);
+	});
+
+test("recommendations stay in place until the view changes while badges update", async ({
+	page,
+}) => {
+	const recipes = ["Sample A", "Sample B", "Sample C", "Sample D"].map(
+		(name, i) => ({
+			...blank,
+			id: name,
+			name,
+			servings: i === 0 ? 8 : 2,
+			ingredients: i === 2 ? "1 cucumber" : "1 carrot",
+			steps: "Slice.",
+		}),
+	);
+	await restoreProfile(
+		page,
+		JSON.stringify({ ...initial, household: 2, recipes }),
+	);
+	await page.goto("./#recipes");
+	await page.getByRole("searchbox").fill("Sample");
+	const cards = page.locator(".recipe-card");
+	const titles = cards.locator("h2");
+	const order = ["Sample B", "Sample C", "Sample D", "Sample A"];
+	await expect(titles).toHaveText(order);
+	await cards.first().getByText("Add to plan").click();
+	await page.getByText("Add to week").click();
+	await expect(cards.first()).toContainText("Already planned");
+	await expect(cards.nth(2)).toContainText("Reuses 1 ingredient");
+	await expect(titles).toHaveText(order);
+	await page.getByRole("link", { name: "Planner", exact: true }).click();
+	await page.getByRole("link", { name: "Recipes", exact: true }).click();
+	await expect(titles).toHaveText([
+		"Sample D",
+		"Sample C",
+		"Sample A",
+		"Sample B",
+	]);
+});
+
+test("undo restores a removed planned meal and its checked groceries", async ({
+	page,
+}) => {
+	const recipe = {
+		...blank,
+		id: "test",
+		name: "Garden salad",
+		ingredients: "1 cucumber",
+		steps: "Slice.",
+	};
+	await restoreProfile(
+		page,
+		JSON.stringify({
+			...initial,
+			entries: [
+				{ id: "lunch", date: today(), recipe, slot: "Lunch", servings: 4 },
+			],
+		}),
+	);
+	await page.goto("./#shop");
+	await page.locator(".grocery input[type=checkbox]").first().check();
+	await expect(page.getByRole("status")).toContainText("Local only");
+	await page.goto(`./#week/${today()}`);
+	await page.getByText("Edit meal", { exact: true }).click();
+	await page.getByRole("button", { name: "Remove", exact: true }).click();
+	await expect(page.getByText("Garden salad")).toHaveCount(0);
+	await page.getByRole("button", { name: "Undo", exact: true }).click();
+	await expect(page.getByText("Change undone")).toBeVisible();
+	await page.reload();
+	await expect(page.getByText("Garden salad")).toBeVisible();
+	await page.goto("./#shop");
+	await expect(
+		page.locator(".grocery input[type=checkbox]").first(),
+	).toBeChecked();
+});
+
+test("store mode moves purchases into Completed and saves the list", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	await page.goto("./#shop");
+	await page.getByLabel("Extra item").fill("Napkins");
+	await page.getByText("Add item", { exact: true }).click();
+	await page.getByText("Start shopping").click();
+	await page.getByLabel("Extra item").fill("Soap");
+	await page.getByText("Quick add").click();
+	await page.getByRole("checkbox", { name: /Soap/ }).click();
+	await page.getByText("Completed (1)").click();
+	await expect(page.locator(".shopping-completed")).toContainText("Soap");
+	await page.getByText("Finish shopping").click();
+	await page.reload();
+	await expect(page.getByRole("checkbox", { name: /Soap/ })).toBeChecked();
+});
+
+test("save personal notes then schedule a meal for today directly from recipes", async ({
+	page,
+}) => {
+	await page.goto("./#recipes");
+	await page.getByRole("searchbox").fill("Margherita Pizza");
+	await page.getByText("View recipe").first().click();
+	await page.getByLabel("Personal notes").fill("More basil");
+	await page.getByRole("combobox", { name: "My rating" }).selectOption("4");
+	await page.getByText("Save notes and rating").click();
+	await expect(page.getByText("Recipe notes and rating saved")).toBeVisible();
+	await page.getByText("Back to recipes").click();
+	await expect(page.getByRole("searchbox")).toHaveValue("Margherita Pizza");
+	await page.getByText("Add to plan").first().click();
+	await page
+		.getByRole("combobox", { name: "Day", exact: true })
+		.selectOption(today());
+	await page.getByText("Add to day").click();
+	await page.getByRole("link", { name: "Today", exact: true }).click();
+	await expect(page.locator(".today-dish")).toContainText("Margherita Pizza");
+	await page.reload();
+	await page.getByRole("link", { name: "Recipes", exact: true }).click();
+	await page
+		.locator(".recipe-card")
+		.filter({ hasText: "Margherita Pizza" })
+		.first()
+		.getByText("View recipe")
+		.click();
+	await expect(page.getByLabel("Personal notes")).toHaveValue("More basil");
+	await expect(page.getByRole("combobox", { name: "My rating" })).toHaveValue(
+		"4",
+	);
+});
+
+test("timer choices are alphabetized and render distinct gentle sounds without clipping", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		// Render real audio samples offline instead of playing through device speakers.
+		class PreviewContext extends OfflineAudioContext {
+			constructor() {
+				super(1, 48000 * 4, 48000);
+				document.addEventListener(
+					"render-preview",
+					() => {
+						void this.startRendering().then(
+							(buffer) => {
+								const samples = buffer.getChannelData(0);
+								let peak = 0;
+								let largestStep = 0;
+								let tailPeak = 0;
+								const signature: number[] = [];
+								for (let index = 0; index < samples.length; index++) {
+									peak = Math.max(peak, Math.abs(samples[index]));
+									if (index > 0)
+										largestStep = Math.max(
+											largestStep,
+											Math.abs(samples[index] - samples[index - 1]),
+										);
+									if (index >= samples.length - 2400)
+										tailPeak = Math.max(tailPeak, Math.abs(samples[index]));
+									if (index % 480 === 0)
+										signature.push(Math.round(samples[index] * 100000));
+								}
+								document.documentElement.dataset.rendered = JSON.stringify({
+									peak,
+									largestStep,
+									tailPeak,
+									first: samples[0],
+									signature,
+								});
+							},
+							(error) => {
+								document.documentElement.dataset.rendered = JSON.stringify({
+									error: String(error),
+								});
+							},
+						);
+					},
+					{ once: true },
+				);
+			}
+			resume() {
+				return Promise.resolve();
+			}
+		}
+		Object.defineProperty(window, "AudioContext", { value: PreviewContext });
+	});
+	await page.goto("./#settings");
+	const select = page.getByRole("combobox", {
+		name: "Timer sound",
+		exact: true,
+	});
+	await expect(select).toBeVisible();
+	const options = await select.locator("option").allTextContents();
+	expect(options).toEqual([...options].sort((a, b) => a.localeCompare(b)));
+	expect(options).toEqual(
+		expect.arrayContaining([
+			"Beep",
+			"Bell",
+			"Chime",
+			"Harp",
+			"Kalimba",
+			"Kitchen timer",
+			"Marimba",
+			"Music box",
+			"Wind chimes",
+		]),
+	);
+	const signatures = new Set<string>();
+	expect(options).not.toContain("Mute");
+	for (const sound of options) {
+		await page.reload();
+		await select.selectOption(sound);
+		await page.getByLabel(/Timer volume/).fill("100");
+		await page
+			.getByRole("button", { name: "Preview sound", exact: true })
+			.click();
+		await page.evaluate(() =>
+			document.dispatchEvent(new Event("render-preview")),
+		);
+		await expect
+			.poll(() => page.locator("html").getAttribute("data-rendered"))
+			.toBeTruthy();
+		const result = JSON.parse(
+			(await page.locator("html").getAttribute("data-rendered")) ?? "{}",
+		);
+		expect(result.error, sound).toBeUndefined();
+		expect(result.peak, sound).toBeGreaterThan(0.04);
+		expect(result.peak, sound).toBeLessThan(0.3);
+		expect(result.largestStep, sound).toBeLessThan(0.04);
+		expect(result.first, sound).toBe(0);
+		expect(result.tailPeak, sound).toBe(0);
+		if (sound === "Kitchen timer") {
+			const samples: number[] = result.signature;
+			expect(samples.slice(80, 120).every((sample) => sample === 0)).toBe(true);
+			for (const start of [0, 20, 40, 60, 120, 140, 160, 180])
+				expect(
+					samples
+						.slice(start, start + 12)
+						.some((sample) => Math.abs(sample) > 500),
+				).toBe(true);
+		}
+		signatures.add(JSON.stringify(result.signature));
+	}
+	expect(signatures.size).toBe(options.length);
+	await select.selectOption("Music box");
+	await page.getByLabel(/Timer volume/).fill("40");
+	await page
+		.getByRole("button", { name: "Save preferences", exact: true })
+		.click();
+	await expect(page.getByText("Preferences saved")).toBeVisible();
+	await page.reload();
+	await expect(select).toHaveValue("Music box");
+	await expect(page.getByLabel(/Timer volume/)).toHaveValue("40");
+	const mute = page.getByRole("checkbox", { name: "Mute timer sounds" });
+	await mute.check();
+	await expect(page.getByLabel(/Timer volume/)).toBeDisabled();
+	await expect(page.getByLabel(/Timer volume/)).toHaveCSS(
+		"filter",
+		"grayscale(1)",
+	);
+	await expect(page.getByLabel(/Timer volume/)).toHaveCSS("opacity", "0.5");
+	await expect(
+		page.getByRole("button", { name: "Preview sound", exact: true }),
+	).toBeDisabled();
+	await page
+		.getByRole("button", { name: "Save preferences", exact: true })
+		.click();
+	await expect(page.getByText("Preferences saved")).toBeVisible();
+	await page.reload();
+	await expect(mute).toBeChecked();
+	await expect(select).toHaveValue("Music box");
+	await expect(page.getByLabel(/Timer volume/)).toHaveValue("40");
+	await expect(page.getByLabel(/Timer volume/)).toBeDisabled();
+	await expect(
+		page.getByRole("button", { name: "Preview sound", exact: true }),
+	).toBeDisabled();
+	await mute.uncheck();
+	await expect(page.getByLabel(/Timer volume/)).toBeEnabled();
+	await expect(
+		page.getByRole("button", { name: "Preview sound", exact: true }),
+	).toBeEnabled();
+	await page
+		.getByRole("button", { name: "Save preferences", exact: true })
+		.click();
+	await expect(page.getByText("Preferences saved")).toBeVisible();
+	await page.reload();
+	await expect(mute).not.toBeChecked();
+	await expect(select).toHaveValue("Music box");
+	await expect(page.getByLabel(/Timer volume/)).toHaveValue("40");
+	await expect(page.getByLabel(/Timer volume/)).toBeEnabled();
+});
+
+test("legacy muted timer preferences stay silent with a separate mobile volume control", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	await restoreProfile(
+		page,
+		JSON.stringify({
+			...initial,
+			timerSound: "Mute",
+			timerVolume: 55,
+		}),
+	);
+	await page.goto("./#settings");
+	const sound = page.getByRole("combobox", {
+		name: "Timer sound",
+		exact: true,
+	});
+	const mute = page.getByRole("checkbox", { name: "Mute timer sounds" });
+	const volume = page.getByLabel(/Timer volume/);
+	const preview = page.getByRole("button", {
+		name: "Preview sound",
+		exact: true,
+	});
+	await expect(mute).toBeChecked();
+	await expect(sound).toHaveValue("Kitchen timer");
+	await expect(volume).toHaveValue("55");
+	await expect(volume).toBeDisabled();
+	await expect(preview).toBeDisabled();
+	await sound.selectOption("Kitchen timer");
+	await mute.uncheck();
+	await expect(volume).toBeEnabled();
+	await volume.fill("35");
+	await mute.check();
+	await expect(mute).toBeChecked();
+	await expect(preview).toBeDisabled();
+	await page
+		.getByRole("button", { name: "Save preferences", exact: true })
+		.click();
+	await expect(page.getByText("Preferences saved")).toBeVisible();
+	await page.reload();
+	await expect(mute).toBeChecked();
+	await expect(sound).toHaveValue("Kitchen timer");
+	await expect(volume).toHaveValue("35");
+	await expect(volume).toBeDisabled();
+	await expect(preview).toBeDisabled();
+	await mute.uncheck();
+	await expect(volume).toBeEnabled();
+	await expect(preview).toBeEnabled();
+	await volume.fill("0");
+	await expect(preview).toBeDisabled();
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth),
+	).toBeLessThanOrEqual(320);
+	const separated = await page
+		.locator(".timer-volume-control")
+		.evaluate((control) => {
+			const mute = control.querySelector(".timer-mute");
+			const slider = control.querySelector('input[type="range"]');
+			if (!mute || !slider) throw new Error("Missing volume controls");
+			return (
+				mute.getBoundingClientRect().bottom <=
+				slider.getBoundingClientRect().top
+			);
+		});
+	expect(separated).toBe(true);
+});
+
+test("kitchen timer plays the previewed sound once and respects separate mute", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		const start = OscillatorNode.prototype.start;
+		OscillatorNode.prototype.start = function (when) {
+			sessionStorage.setItem(
+				"tones",
+				`${sessionStorage.getItem("tones") ?? ""}:${this.frequency.value}`,
+			);
+			start.call(this, when);
+		};
+	});
+	const recipe = {
+		...blank,
+		id: "tea",
+		name: "Tea",
+		ingredients: "1 cup water",
+		steps: "Wait 1 second.",
+	};
+	await restoreProfile(
+		page,
+		JSON.stringify({
+			...initial,
+			entries: [
+				{ id: "brew", date: "2026-12-14", slot: "Lunch", servings: 1, recipe },
+			],
+		}),
+	);
+	await page.goto("./#settings");
+	const sound = page.getByRole("combobox", {
+		name: "Timer sound",
+		exact: true,
+	});
+	await expect(sound).toHaveValue("Kitchen timer");
+	await page.getByLabel(/Timer volume/).fill("40");
+	await page.getByText("Preview sound").click();
+	const tones = () => page.evaluate(() => sessionStorage.getItem("tones"));
+	await expect.poll(tones).toBeTruthy();
+	const preview = await tones();
+	await page.goto("./#cook/brew");
+	await page.getByText(/Start timer/).click();
+	await expect(page.getByText(/Time’s up/)).toBeVisible();
+	await expect.poll(tones).toBe(`${preview}${preview}`);
+	await page.getByText("Dismiss timer").click();
+	await page.goto("./#settings");
+	await page.getByLabel(/Timer volume/).fill("40");
+	for (const muted of [false, true]) {
+		await page
+			.getByRole("checkbox", { name: "Mute timer sounds" })
+			.setChecked(muted);
+		await page.getByText("Save preferences").click();
+		await expect(page.getByText("Preferences saved")).toBeVisible();
+		await page.reload();
+		await expect(sound).toHaveValue("Kitchen timer");
+		await expect(
+			page.getByRole("checkbox", { name: "Mute timer sounds" }),
+		).toBeChecked({ checked: muted });
+		await expect(page.getByLabel(/Timer volume/)).toHaveValue("40");
+		await page.goto("./#cook/brew");
+		await page.getByText(/Start timer/).click();
+		await expect(page.getByText(/Time’s up/)).toBeVisible();
+		await expect.poll(tones).toBe(`${preview}${preview}${preview}`);
+		await page.getByText("Dismiss timer").click();
+		await page.goto("./#settings");
+	}
+});
+
 test("cooking groups only the same scheduled slot and keeps dish progress separate", async ({
 	page,
 }) => {
@@ -56,7 +778,7 @@ test("cooking groups only the same scheduled slot and keeps dish progress separa
 				id: name,
 				name,
 				ingredients: "4 carrots",
-				steps: "Slice.\nServe.",
+				steps: "Slice.\nBake for 10 minutes.",
 			},
 		}),
 	);
@@ -71,8 +793,21 @@ test("cooking groups only the same scheduled slot and keeps dish progress separa
 	await expect(dishes.locator("h2")).toHaveText(["Main", "Side"]);
 	await expect(dishes.last().getByLabel("2 carrots")).toBeVisible();
 	await dishes.first().getByLabel("Slice.").check();
+	await dishes
+		.first()
+		.getByText(/Start timer/)
+		.click();
+	await page.reload();
+	await expect(dishes.first().getByRole("timer")).toBeVisible();
+	await expect(dishes.last().getByRole("timer")).toHaveCount(0);
 	await expect(dishes.first()).toContainText("1 of 2 done");
 	await expect(dishes.last()).toContainText("0 of 2 done");
+	await dishes.last().getByLabel("Slice.").check();
+	const finish = dishes.first().getByRole("button", { name: "Finish cooking" });
+	page.once("dialog", (dialog) => dialog.dismiss());
+	await finish.click();
+	await expect(dishes.first().getByRole("timer")).toBeVisible();
+	await expect(dishes.first().getByLabel("Slice.")).toBeChecked();
 	for (const width of [1280, 320]) {
 		await page.setViewportSize({ width, height: 800 });
 		const [first, second] = await dishes.evaluateAll((nodes) =>
@@ -90,12 +825,19 @@ test("cooking groups only the same scheduled slot and keeps dish progress separa
 		"text-decoration-line",
 		"none",
 	);
+	page.once("dialog", (dialog) => dialog.accept());
+	await finish.click();
+	await page.reload();
+	await expect(dishes.first().getByRole("timer")).toHaveCount(0);
+	await expect(dishes.first().getByLabel("Slice.")).not.toBeChecked();
+	await expect(dishes.last().getByLabel("Slice.")).toBeChecked();
 	await page.goto("./#cook/Flexible");
 	await expect(dishes.locator("h2")).toHaveText(["Flexible"]);
 });
 
 /** Measure the painted outline against neighboring controls and clipping containers. */
 async function checkHighlights(page: Page, state: string) {
+	await expect(page.locator(".save-toast")).toBeHidden({ timeout: 11000 });
 	await page.keyboard.press("Tab");
 	const problems = await page.evaluate(async () => {
 		const scale = Number.parseFloat(
@@ -151,6 +893,14 @@ async function checkHighlights(page: Page, state: string) {
 			};
 			for (const other of controls) {
 				if (el === other || el.contains(other) || other.contains(el)) continue;
+				// A fixed bar paints over scrolled content, not alongside it.
+				if (
+					el.closest("nav") &&
+					!other.closest("nav") &&
+					getComputedStyle(el.closest("nav") as HTMLElement).position ===
+						"fixed"
+				)
+					continue;
 				const b = other.getBoundingClientRect();
 				if (
 					ring.left < b.right - 0.5 &&
@@ -217,9 +967,11 @@ for (const [width, forcedColors, zoom] of [
 		await page.addStyleTag({ content: `:root { zoom: ${zoom} }` });
 		await checkHighlights(page, "Settings and backup");
 		await page.getByRole("link", { name: "Recipes", exact: true }).click();
+		if (width === 320) await page.locator(".filter-toggle").click();
 		await page.getByRole("button", { name: "Dinner", exact: true }).click();
+		if (width === 320) await page.keyboard.press("Escape");
 		await checkHighlights(page, "Selected meal type and recipe cards");
-		await page.getByText("Filters", { exact: true }).click();
+		await page.locator(".filter-toggle").click();
 		await checkHighlights(page, "Expanded filters");
 		const ingredientFilter = page.getByRole("group", {
 			name: "Include ingredients",
@@ -228,6 +980,7 @@ for (const [width, forcedColors, zoom] of [
 		await ingredientFilter.locator("summary").click();
 		await checkHighlights(page, "Ingredient filter multiselect");
 		await ingredientFilter.locator("summary").click();
+		if (width === 320) await page.keyboard.press("Escape");
 		await page.getByRole("button", { name: "Import", exact: true }).click();
 		await checkHighlights(page, "Import dialog");
 		await page.keyboard.press("Escape");
@@ -282,16 +1035,16 @@ test("guided filters combine meal types, ingredient selections and no-cook limit
 	page,
 }) => {
 	await page.setViewportSize({ width: 320, height: 800 });
-	await page.goto("./");
+	await page.goto("./#recipes");
 	const cards = page.locator(".recipe-card");
 	const caesar = cards.filter({ hasText: "Chicken Caesar Salad" });
+	await page.locator(".filter-toggle").click();
 	await page.getByRole("button", { name: "Breakfast", exact: true }).click();
 	await expect(caesar).toHaveCount(0);
 	for (const meal of ["Lunch", "Dinner"]) {
 		await page.getByRole("button", { name: meal, exact: true }).click();
 		await expect(caesar).toBeVisible();
 	}
-	await page.getByText("Filters", { exact: true }).click();
 	const include = page.getByRole("group", {
 		name: "Include ingredients",
 		exact: true,
@@ -306,6 +1059,7 @@ test("guided filters combine meal types, ingredient selections and no-cook limit
 	expect(
 		await page.evaluate(() => document.documentElement.scrollWidth),
 	).toBeLessThanOrEqual(320);
+	await page.keyboard.press("Escape");
 	await page.getByText("Reset filters").click();
 	await expect(cards).toHaveCount(starters.length);
 });
@@ -332,7 +1086,7 @@ for (const width of [320, 1280])
 		expect(
 			await page.evaluate(() => document.documentElement.scrollWidth),
 		).toBeLessThanOrEqual(width);
-		await page.getByText("Filters", { exact: true }).click();
+		await page.locator(".filter-toggle").click();
 		await page.getByLabel("Max cook minutes").fill("30");
 		const excludedMethods = page.getByRole("group", {
 			name: "Exclude methods",
@@ -343,6 +1097,7 @@ for (const width of [320, 1280])
 			.getByRole("checkbox", { name: "bake", exact: true })
 			.check();
 		await excludedMethods.locator("summary").click();
+		if (width === 320) await page.keyboard.press("Escape");
 		for (const title of ["Oatmeal Pancakes", "Shakshouka"]) {
 			const card = page.locator("article").filter({ hasText: title });
 			if (title === "Shakshouka") {
@@ -358,6 +1113,7 @@ for (const width of [320, 1280])
 			await card.getByText("View recipe").click();
 			if (title === "Oatmeal Pancakes")
 				await page.getByLabel("Servings", { exact: true }).fill("4");
+			await page.getByText("Add to plan").click();
 			await page.getByText("Add to week").click();
 		}
 		await page.getByText("Shopping", { exact: true }).click();
@@ -455,8 +1211,9 @@ test("quick-add keeps repeated recipes compact and lets shoppers reveal extra me
 		await page
 			.locator("article")
 			.filter({ has: page.getByRole("heading", { name, exact: true }) })
-			.getByText("Add to week")
+			.getByText("Add to plan")
 			.click();
+		await page.getByText("Add to week").click();
 	}
 	await page.getByRole("link", { name: "Shopping" }).click();
 	const row = page.locator(".grocery").filter({ hasText: "Needed: 11 eggs" });
@@ -471,12 +1228,14 @@ test("shopping rounds up whole packages and preserves required amounts after rel
 }) => {
 	await page.setViewportSize({ width: 320, height: 800 });
 	await eggRecipes(page);
-	for (const name of ["Shakshouka", "French Toast", "French Toast"])
+	for (const name of ["Shakshouka", "French Toast", "French Toast"]) {
 		await page
 			.locator("article")
 			.filter({ has: page.getByRole("heading", { name, exact: true }) })
-			.getByText("Add to week")
+			.getByText("Add to plan")
 			.click();
+		await page.getByText("Add to week").click();
+	}
 	await page.getByRole("link", { name: "Shopping", exact: true }).click();
 	const eggs = page.locator(".grocery").filter({ hasText: "Needed: 13 eggs" });
 	await expect(eggs).toContainText("2 packs (12 eggs each)");
@@ -498,8 +1257,9 @@ test("one checkbox covers every amount of an ingredient across recipes", async (
 	await page
 		.locator("article")
 		.filter({ hasText: "Shakshouka" })
-		.getByText("Add to week")
+		.getByText("Add to plan")
 		.click();
+	await page.getByText("Add to week").click();
 	await page.getByRole("link", { name: "Shopping", exact: true }).click();
 	const spinach = page.getByRole("checkbox", { name: /spinach/ });
 	await expect(spinach).toHaveCount(1);
@@ -522,8 +1282,9 @@ test("shopping always separates recipe needs from purchase counts", async ({
 	await page
 		.locator("article")
 		.filter({ hasText: "Shakshouka" })
-		.getByText("Add to week")
+		.getByText("Add to plan")
 		.click();
+	await page.getByText("Add to week").click();
 	await page.getByRole("link", { name: "Shopping", exact: true }).click();
 	const rows = page.locator(".grocery");
 	await expect(rows).toHaveCount(6);
@@ -558,8 +1319,9 @@ test("shopping shows protein and rice purchase quantities without a Buy prefix",
 	await page
 		.locator("article")
 		.filter({ hasText: "Shakshouka" })
-		.getByText("Add to week")
+		.getByText("Add to plan")
 		.click();
+	await page.getByText("Add to week").click();
 	await page.getByRole("link", { name: "Shopping", exact: true }).click();
 	await expect(page.getByText(/Recommended purchase amounts/)).toBeVisible();
 	for (const name of [
@@ -655,8 +1417,9 @@ test("crowded week counts slots separately from dishes and respects enabled meal
 test("meal slots assign flexible meals and accept additional recipes", async ({
 	page,
 }) => {
-	await page.goto("./");
-	await page.getByText("Add to week").first().click();
+	await page.goto("./#recipes");
+	await page.getByText("Add to plan").first().click();
+	await page.getByText("Add to week").click();
 	await page.getByText("View plan").click();
 	const days = page.locator(".plan-day");
 	for (const slot of ["Breakfast", "Lunch", "Dinner"]) {
@@ -726,8 +1489,9 @@ test("opt-in drag assigns a meal and persists across New Year", async ({
 		.filter({
 			has: page.getByRole("heading", { name: "Margherita Pizza", exact: true }),
 		})
-		.getByRole("button", { name: "Add to week", exact: true })
+		.getByRole("button", { name: "Add to plan", exact: true })
 		.click();
+	await page.getByText("Add to week").click();
 	await page.getByText("View plan").click();
 	const card = page
 		.locator(".planned-meal")
@@ -778,7 +1542,7 @@ test("subpath, reload and write failure", async ({ page }) => {
 });
 
 for (const width of [320, 1280])
-	test(`planner browses explicit four-week ranges at ${width}px`, async ({
+	test(`planner browses four-week windows with standard week controls at ${width}px`, async ({
 		page,
 	}) => {
 		await page.clock.setFixedTime(new Date("2026-12-30T12:00:00"));
@@ -786,45 +1550,60 @@ for (const width of [320, 1280])
 		await restoreProfile(page, JSON.stringify({ ...initial, start: 1 }));
 		await page.getByRole("link", { name: "Planner", exact: true }).click();
 		const browse = page.getByRole("region", { name: "Browse planned weeks" });
-		const dates = browse.locator(".planner-range");
+		const heading = page.getByRole("heading", { name: "Meal planner" });
+		const bottom = await browse.evaluate(
+			(el) => el.getBoundingClientRect().bottom,
+		);
+		expect(
+			await heading.evaluate((el) => el.getBoundingClientRect().top),
+		).toBeGreaterThanOrEqual(bottom);
+		const dates = browse.locator("strong");
 		const weeks = page.locator(".week-title");
-		const reset = page.getByRole("button", { name: "Back to this week" });
+		const reset = browse.getByRole("button", {
+			name: "This week",
+			exact: true,
+		});
 		await expect(weeks).toHaveCount(4);
 		await expect(weeks.first()).toHaveAttribute("href", "#week/2026-12-28");
 		await expect(weeks.first()).toHaveAttribute("aria-current", "date");
 		await expect(dates).toContainText("Dec 28");
 		await expect(dates).toContainText("Jan 24");
 		await expect(reset).toHaveCount(0);
-		await expect(
-			browse.getByRole("button", { name: "Earlier weeks" }),
-		).toHaveAttribute("title", /Nov 30.*Dec 27/);
-		await expect(
-			browse.getByRole("button", { name: "Later weeks" }),
-		).toHaveAttribute("title", /Jan 25.*Feb 21/);
-		await browse.getByRole("button", { name: "Later weeks" }).click();
-		await expect(weeks.first()).toHaveAttribute("href", "#week/2027-01-25");
-		await expect(dates).toContainText("Jan 25");
-		await expect(dates).toContainText("Feb 21");
+		await page.evaluate(() => document.fonts.ready);
+		const next = browse.getByRole("button", { name: "Next week" });
+		const previous = browse.getByRole("button", { name: "Previous week" });
+		const position = await next.boundingBox();
+		if (!position) throw new Error("Missing next-week button");
+		expect(position.width).toBeGreaterThanOrEqual(44);
+		expect(position.height).toBeGreaterThanOrEqual(44);
+		await next.click();
+		await expect(weeks.first()).toHaveAttribute("href", "#week/2027-01-04");
+		await expect(dates).toContainText("Jan 4");
+		await expect(dates).toContainText("Jan 31");
 		await expect(page.locator(".week-title[aria-current]")).toHaveCount(0);
 		await expect(reset).toBeVisible();
-		await expect(
-			browse.getByRole("button", { name: "Later weeks" }),
-		).toHaveAttribute("title", /Feb 22.*Mar 21/);
-		await expect(
-			browse.getByRole("button", { name: "Earlier weeks" }),
-		).toHaveAttribute("title", /Dec 28.*Jan 24/);
-		await browse.getByRole("button", { name: "Later weeks" }).click();
-		await expect(weeks.first()).toHaveAttribute("href", "#week/2027-02-22");
-		await browse.getByRole("button", { name: "Earlier weeks" }).click();
-		await expect(weeks.first()).toHaveAttribute("href", "#week/2027-01-25");
+		const awayPosition = await next.boundingBox();
+		if (!awayPosition) throw new Error("Missing next-week button");
+		expect(Math.abs(awayPosition.y - position.y)).toBeLessThan(1);
+		expect(awayPosition.x).toBe(position.x);
+		await next.click();
+		await expect(weeks.first()).toHaveAttribute("href", "#week/2027-01-11");
+		await previous.click();
+		await expect(weeks.first()).toHaveAttribute("href", "#week/2027-01-04");
 		await reset.click();
 		await expect(weeks.first()).toHaveAttribute("href", "#week/2026-12-28");
 		await expect(reset).toHaveCount(0);
-		await browse.getByRole("button", { name: "Earlier weeks" }).click();
-		await expect(weeks.first()).toHaveAttribute("href", "#week/2026-11-30");
-		await expect(dates).toContainText("Nov 30");
-		await expect(dates).toContainText("Dec 27");
-		await expect(page.locator(".add-tile")).toHaveCount(0);
+		const resetPosition = await next.boundingBox();
+		if (!resetPosition) throw new Error("Missing next-week button");
+		expect(Math.abs(resetPosition.y - position.y)).toBeLessThan(1);
+		expect(resetPosition.x).toBe(position.x);
+		await previous.click();
+		await expect(weeks.first()).toHaveAttribute("href", "#week/2026-12-21");
+		await expect(dates).toContainText("Dec 21");
+		await expect(dates).toContainText("Jan 17");
+		await expect(
+			page.locator(".week-block").first().locator(".add-tile"),
+		).toHaveCount(0);
 		await reset.press("Enter");
 		await expect(weeks.first()).toHaveAttribute("aria-current", "date");
 		await expect(page.locator(".add-tile")).toHaveCount(4);
@@ -855,12 +1634,13 @@ test("past weeks are read-only and copy to current or future weeks", async ({
 		}),
 	);
 	await page.getByRole("link", { name: "Planner" }).click();
-	await page.getByRole("button", { name: "Earlier weeks" }).click();
-	await expect(page.locator(".add-tile")).toHaveCount(0);
+	await page.getByRole("button", { name: "Previous week" }).click();
+	const pastWeek = page.locator(".week-block").first();
+	await expect(pastWeek.locator(".add-tile")).toHaveCount(0);
 	await expect(
-		page.locator('.week-calendar [data-slot="Lunch"][data-filled="true"]'),
+		pastWeek.locator('.week-calendar [data-slot="Lunch"][data-filled="true"]'),
 	).toHaveText("1");
-	await page.locator(".week-calendar a").last().click();
+	await pastWeek.locator(".week-calendar a").last().click();
 	await expect(page.getByText(/Past week · Read-only/)).toBeVisible();
 	await expect(
 		page.locator(".slot-add,.planned-meal details,[data-movable]"),
@@ -935,7 +1715,8 @@ test("disable a meal slot only after confirming removal from editable weeks", as
 	await page.getByRole("checkbox", { name: "Breakfast" }).uncheck();
 	await expect(page.getByRole("checkbox", { name: "Lunch" })).toBeDisabled();
 	await page.getByRole("link", { name: "Recipes", exact: true }).click();
-	await page.getByText("Add to week").first().click();
+	await page.getByText("Add to plan").first().click();
+	await page.getByText("Add to week").click();
 	await page.getByText("View plan").click();
 	await expect(page.locator("[data-meal-slot]")).toHaveCount(7);
 	await expect(page.locator('[data-meal-slot="Dinner"]')).toHaveCount(0);
@@ -945,7 +1726,8 @@ test("disable a meal slot only after confirming removal from editable weeks", as
 	await expect(meal).toHaveValue("Lunch");
 	await expect(meal.locator("option:enabled")).toHaveText(["Lunch"]);
 	await page.getByRole("link", { name: "Planner" }).click();
-	await page.getByRole("button", { name: "Earlier weeks" }).click();
+	await page.getByRole("button", { name: "Previous week" }).click();
+	await page.getByRole("button", { name: "Previous week" }).click();
 	await expect(
 		page.locator('.week-calendar [data-slot="Dinner"][data-filled="true"]'),
 	).toHaveText("1");

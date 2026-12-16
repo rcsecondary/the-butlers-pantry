@@ -10,6 +10,26 @@ import {
 	recipeCategories,
 	starters,
 } from "./recipes";
+import { recipeSharePage } from "./sharing";
+
+test("static previews escape recipe text and target the app's recipe route under its base path", () => {
+	const site = new URL("https://example.test/pantry/");
+	const html = recipeSharePage(
+		{
+			...starters[0],
+			id: "preview",
+			name: 'Dinner <script>alert("name")</script> & "sides"',
+		},
+		site,
+	);
+	expect(html).toContain('href="/pantry/#recipe/preview"');
+	expect(html).toContain('location.replace("/pantry/#recipe/preview")');
+	expect(html).toContain('content="https://example.test/pantry/icon-512.png"');
+	expect(html).toContain(
+		"Dinner &lt;script&gt;alert(&quot;name&quot;)&lt;/script&gt; &amp; &quot;sides&quot;",
+	);
+	expect(html).not.toContain('<script>alert("name")</script>');
+});
 
 test("No pork screens individual ingredients without hiding explicit alternatives", () => {
 	const visible = (ingredients: string) =>

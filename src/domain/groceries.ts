@@ -383,6 +383,28 @@ function kitchenFraction(value: number, label: string) {
 	return `${Math.abs(value - rounded) > 0.00001 ? "≈ " : ""}${amount} ${rounded <= 1 ? singular : label}`;
 }
 
+/** Format a scaled ingredient for cooking without changing the amount used for shopping. */
+export function cookingMeasure(amount: number, unit: string) {
+	if (unit === "cup") {
+		if (amount >= 1 / 8) return kitchenFraction(amount, "cups");
+		return cookingMeasure(amount * 16, "tbsp");
+	}
+	if (unit === "tbsp" && amount < 1 / 8)
+		return kitchenFraction(amount * 3, "tsp");
+	if (unit === "kg" || unit === "l") {
+		if (Number.isInteger(amount * 4)) return `${amount} ${unit}`;
+		return cookingMeasure(amount * 1000, unit === "kg" ? "g" : "ml");
+	}
+	if (unit === "g" || unit === "ml") {
+		if (amount < 0.01) return `< 0.01 ${unit}`;
+		const rounded = Number(
+			amount.toFixed(amount < 1 ? 2 : amount < 10 ? 1 : 0),
+		);
+		return `${Math.abs(rounded - amount) > 1e-8 ? "≈ " : ""}${rounded} ${unit}`;
+	}
+	return kitchenFraction(amount, unit).trimEnd();
+}
+
 function neededAmount(
 	total: number,
 	unit: string,

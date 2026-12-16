@@ -1,0 +1,210 @@
+.cook-guide .cook-progress {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: white;
+	border-bottom: 2px solid var(--green);
+	padding-block: 0.5rem;
+}
+
+.cook-guide .dish-timer {
+	color: var(--accent);
+	font-variant-numeric: tabular-nums;
+}
+
+.cook-guide .dish-timer [role="alert"] {
+	color: var(--coral);
+}
+
+.cook-guide ol li {
+	scroll-margin-top: 9rem;
+	padding-inline: 0.5rem;
+}
+
+.cook-guide li[aria-current="step"] {
+	background: var(--mint);
+	box-shadow: inset 4px 0 var(--green);
+	border-radius: 0.4rem;
+}
+
+.cook-nav,
+.recipe-intro,
+.portion-actions,
+.recipe-management,
+.cook-toolbar,
+.cook-tools,
+.cook-finish {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.6rem;
+}
+.cook-nav,
+.cook-toolbar {
+	justify-content: space-between;
+}
+.recipe-intro {
+	margin-block: 1rem;
+	gap: 1rem;
+	overflow-wrap: anywhere;
+}
+.recipe-intro .recipe-photo {
+	width: clamp(4rem, 10vw, 8rem);
+	aspect-ratio: 1;
+	object-fit: cover;
+	margin: 0;
+	border-radius: 14px;
+}
+.recipe-intro > div:not(.portion-actions) {
+	flex: 1 1 9rem;
+}
+.recipe-intro h1 {
+	margin: 0;
+	font-size: clamp(1.4rem, 3vw, 2rem);
+	line-height: 1.15;
+}
+.recipe-intro .recipe-source {
+	margin: 0.4rem 0 0;
+}
+.portion-actions label {
+	flex: none;
+	white-space: nowrap;
+	overflow-wrap: normal;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+}
+.portion-actions input[type="number"] {
+	flex: none;
+	width: 5.5rem;
+	margin: 0;
+}
+.wake-toggle::after {
+	content: "";
+	display: inline-block;
+	width: 0.65em;
+	height: 0.65em;
+	margin-left: 0.45em;
+	border: 1.5px solid currentColor;
+	border-radius: 50%;
+}
+.wake-toggle[aria-pressed="true"]::after {
+	background: currentColor;
+}
+.recipe-management {
+	margin-top: 1rem;
+}
+.cook-guide {
+	container-type: inline-size;
+}
+.cook-toolbar {
+	padding: 0.6rem 0;
+	border-block: 1px solid var(--line);
+}
+.cook-toolbar .cook-times {
+	margin: 0;
+}
+.cook-tools button,
+.cook-nav button,
+.portion-actions button,
+.cook-directions li button {
+	padding: 0.45rem 0.7rem;
+	min-height: 44px;
+	font-size: 0.9rem;
+}
+.cook-tools button[aria-pressed="true"] {
+	background: var(--green);
+	color: white;
+}
+.cook-workspace {
+	display: grid;
+	align-items: start;
+	gap: 1rem;
+	grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 46rem) {
+	.cook-workspace {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+		gap: 2rem;
+	}
+}
+.cook-workspace .cook-ingredients {
+	margin: 0;
+}
+.cook-workspace .cook-ingredients ul {
+	margin-top: 0.5rem;
+}
+.cook-workspace .cook-ingredients label {
+	padding-block: 0.45rem;
+	min-height: 44px;
+}
+.cook-directions ol {
+	margin-top: 0.65rem;
+}
+.cook-directions li button {
+	margin: 0 0.4rem 0.6rem 0;
+}
+.cook-finish {
+	padding-top: 1rem;
+	border-top: 1px solid var(--line);
+}
+.cook-guide[data-large="true"] li label {
+	font-size: 1.4rem;
+	line-height: 1.5;
+}
+@media (max-width: 760px) {
+	main:has(.recipe-detail) .week-switch {
+		display: none;
+	}
+	.panel.recipe-detail,
+	.cook-board .cook-dish {
+		padding: 0.75rem;
+	}
+	.panel.recipe-detail,
+	.cook-page {
+		margin-block: 0.5rem;
+	}
+	.recipe-intro,
+	.cook-toolbar,
+	.cook-tools,
+	.portion-actions,
+	.cook-workspace {
+		gap: 0.5rem;
+	}
+	.recipe-intro,
+	.cook-guide > p,
+	.cook-page h1 {
+		margin-block: 0.6rem;
+	}
+	.recipe-intro .recipe-photo,
+	.dish-heading .recipe-photo {
+		width: 3.5rem;
+		height: 3.5rem;
+	}
+	.cook-page h1 {
+		font-size: 1.35rem;
+	}
+	.cook-toolbar {
+		padding-block: 0.4rem;
+	}
+	.cook-toolbar .cook-times {
+		gap: 0.3rem 0.6rem;
+		font-size: 0.875rem;
+	}
+	.portion-actions input[type="number"] {
+		width: 4.5rem;
+		padding-inline: 0.35rem;
+	}
+	.cook-tools button,
+	.portion-actions button {
+		padding-inline: 0.5rem;
+		font-size: 0.85rem;
+	}
+	.cook-workspace .cook-ingredients {
+		padding: 0.6rem 0.75rem;
+	}
+	.cook-ingredients summary {
+		line-height: 1.5;
+	}
+}

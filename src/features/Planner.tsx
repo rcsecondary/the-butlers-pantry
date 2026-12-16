@@ -1,3 +1,4 @@
+import { filters, matches } from "../domain/discovery";
 import { calendar } from "../domain/exchange";
 import {
 	type Entry,
@@ -8,9 +9,12 @@ import {
 } from "../domain/model";
 import { publication, starters } from "../domain/recipes";
 import { shift, today, week } from "../domain/week";
-import { Instructions } from "./Library";
+import { Instructions } from "./Instructions";
+import { KeepAwake } from "./KeepAwake";
 import { RecipePhoto, RecipeSource } from "./RecipeSource";
+import { ShareRecipe } from "./ShareRecipe";
 import { download } from "./Shopping";
+import { range, WeekNavigation } from "./WeekNavigation";
 
 /** Schedule or reschedule a snapshot without changing its source. */
 function Schedule({
@@ -134,17 +138,6 @@ function Schedule({
 			</div>
 		</form>
 	);
-}
-const rangeFormat = new Intl.DateTimeFormat(undefined, {
-	weekday: "short",
-	month: "short",
-	day: "numeric",
-	year: "numeric",
-	timeZone: "UTC",
-});
-/** Format both weekdays and share the year unless the week spans New Year. */
-export function range(days: string[]) {
-	return rangeFormat.formatRange(new Date(days[0]), new Date(days[6]));
 }
 /** Keep undated meals after scheduled ones, ignoring their shopping anchor. */
 function cookingOrder(a: Entry, b: Entry) {
@@ -279,43 +272,15 @@ export function Overview({
 			: enabledSlots(data.slots);
 	return (
 		<>
-			<div className="row">
-				<h1>Meal planner</h1>
-				{first !== current && (
-					<button type="button" className="link" onClick={() => pick(today())}>
-						Back to this week
-					</button>
-				)}
-			</div>
 			<section className="planner-browse" aria-label="Browse planned weeks">
-				<p className="planner-range" aria-live="polite" aria-atomic="true">
-					{rangeFormat.formatRange(new Date(first), new Date(shift(first, 27)))}
-				</p>
-				<div className="row">
-					<button
-						type="button"
-						className="light"
-						onClick={() => pick(shift(first, -28))}
-						title={`Show ${rangeFormat.formatRange(
-							new Date(shift(first, -28)),
-							new Date(shift(first, -1)),
-						)}`}
-					>
-						Earlier weeks
-					</button>
-					<button
-						type="button"
-						className="light"
-						onClick={() => pick(shift(first, 28))}
-						title={`Show ${rangeFormat.formatRange(
-							new Date(shift(first, 28)),
-							new Date(shift(first, 55)),
-						)}`}
-					>
-						Later weeks
-					</button>
-				</div>
+				<WeekNavigation
+					date={first}
+					start={data.start}
+					label={range([first, shift(first, 27)])}
+					change={pick}
+				/>
 			</section>
+			<h1>Meal planner</h1>
 			<div className="slot-key">
 				{slots.map((slot) => (
 					<span className="tag" data-slot={slot} key={slot}>
@@ -428,7 +393,10 @@ export function CookingPage({
 			];
 	return (
 		<div className="cook-page">
-			<a href={`#week/${meal.date}`}>&larr; Back to week</a>
+			<div className="cook-nav">
+				<a href={`#week/${meal.date}`}>&larr; Back to week</a>
+				<KeepAwake />
+			</div>
 			<h1>
 				{meal.weekOnly ? "Any day" : dayFormat.format(new Date(meal.date))} ·{" "}
 				{meal.slot}
@@ -448,27 +416,38 @@ export function CookingPage({
 				</div>
 			)}
 			<div className="cook-board">
-				{dishes.map((dish, i) => (
-					<article
-						key={dish.id}
-						className="cook-dish"
-						aria-labelledby={`dish-${i}`}
-					>
-						<div className="dish-heading">
-							<RecipePhoto recipe={dish.recipe} />
-							<div>
-								<h2 id={`dish-${i}`} tabIndex={-1}>
-									{dish.recipe.name}
-								</h2>
-								<strong>
-									{dish.servings} {dish.servings === 1 ? "serving" : "servings"}
-								</strong>
+				{dishes.map((dish, i) => {
+					const original =
+						publication(dish.recipe) &&
+						starters.find((r) => r.id === dish.recipe.id);
+					return (
+						<article
+							key={dish.id}
+							className="cook-dish"
+							aria-labelledby={`dish-${i}`}
+						>
+							<div className="dish-heading">
+								{original && <ShareRecipe recipe={original} />}
+								<RecipePhoto recipe={dish.recipe} />
+								<div>
+									<h2 id={`dish-${i}`} tabIndex={-1}>
+										{dish.recipe.name}
+									</h2>
+									<strong>
+										{dish.servings}{" "}
+										{dish.servings === 1 ? "serving" : "servings"}
+									</strong>
+								</div>
 							</div>
-						</div>
-						<Instructions r={dish.recipe} n={dish.servings} />
-						<RecipeSource recipe={dish.recipe} />
-					</article>
-				))}
+							<Instructions
+								r={dish.recipe}
+								n={dish.servings}
+								entryId={dish.id}
+							/>
+							<RecipeSource recipe={dish.recipe} />
+						</article>
+					);
+				})}
 			</div>
 		</div>
 	);
@@ -617,15 +596,22 @@ function MealPicker({
 	close: () => void;
 }) {
 	const [query, search] = useState("");
-	const matches = (name: string) =>
+	const matchesName = (name: string) =>
 		name.toLowerCase().includes(query.trim().toLowerCase());
-	const available = flexible.filter((e) => matches(e.recipe.name));
+	const available = flexible.filter((e) => matchesName(e.recipe.name));
+	const preferences = {
+		...filters,
+		noPork: data.noPork ?? false,
+		exclude: data.exclusions ?? "",
+	};
 	const slotMatch = (recipe: Entry["recipe"]) =>
 		recipe.mealTypes?.some((m) => m.toLowerCase() === slot.toLowerCase())
 			? 1
 			: 0;
 	const recipes = [...data.recipes, ...starters]
-		.filter((r) => !r.archived && matches(r.name))
+		.filter(
+			(r) => !r.archived && matchesName(r.name) && matches(r, preferences),
+		)
 		.sort((a, b) => slotMatch(b) - slotMatch(a));
 	return (
 		<dialog

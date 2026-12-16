@@ -1,0 +1,116 @@
+.library-sheet,
+.library-plan.import-dialog {
+	color: var(--ink);
+	overflow-wrap: anywhere;
+	max-height: 90dvh;
+	overscroll-behavior: contain;
+	scroll-padding-bottom: 5rem;
+	padding: 1rem 1rem 0;
+}
+.library-sheet {
+	margin: auto auto 0;
+	width: 100%;
+	max-width: 100%;
+	border: 0;
+	border-radius: 1.25rem 1.25rem 0 0;
+}
+.library-sheet::backdrop {
+	background: #142c1c73;
+}
+.library-sheet h2 {
+	font-size: 1.1rem;
+	margin: 0;
+}
+.library-sheet .advanced-filters {
+	border: none;
+	padding: 1rem 0 0;
+}
+.library-sheet .filter-panel-footer,
+.library-plan .library-dialog-actions {
+	position: sticky;
+	bottom: 0;
+	padding: 0.5rem 0 max(0.5rem, env(safe-area-inset-bottom));
+	background: white;
+	border-top: 1px solid var(--line);
+	margin-top: 0.75rem;
+	z-index: 1;
+}
+.library-sheet .filter-panel-footer {
+	gap: 0.25rem;
+}
+.library-plan-fields {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: 0.75rem;
+}
+.library-plan-fields label {
+	margin-top: 0;
+}
+.library-plan .row button {
+	font-size: 0.9rem;
+	padding-inline: 0.65rem;
+}
+.library-journal {
+	background: var(--canvas);
+	padding: 1rem;
+	border: 1px solid var(--line);
+	border-radius: 1rem;
+	margin: 1rem 0;
+}
+.library-journal h2 {
+	margin: 0;
+}
+.library-journal select {
+	max-width: 12rem;
+}
+.library-results label {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	font-size: 0.9rem;
+	white-space: nowrap;
+}
+.library-results label select {
+	width: auto;
+	flex: none;
+}
+.library-results.row {
+	flex-wrap: wrap;
+	margin: 0.75rem 0;
+	gap: 0.5rem;
+}
+.library-results p {
+	margin: 0;
+}
+.library-active {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+.library-active.chips button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.45rem 0.75rem;
+	font-size: 0.85rem;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+.library-active svg {
+	flex-shrink: 0;
+}
+.library-empty {
+	text-align: center;
+}
+@media (max-width: 640px) {
+	.library-results label {
+		order: 1;
+		width: 100%;
+	}
+	.library-results label select {
+		flex: 1;
+		min-width: 0;
+	}
+}
