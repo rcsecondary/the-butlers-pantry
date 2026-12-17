@@ -27,6 +27,31 @@ week and see both lists update without losing the soap.
 Update milestones when their linked tasks pass. Keep detailed checks in the plan only.
 During implementation, record the active task, blockers, verification results and next task in the changes record.
 
+## The Butler (local beta)
+
+Under Settings > Cooking style, pick a preset and adjust its priorities.
+Select Plan with The Butler below the Meal planner heading to draft this
+week or next. Back to planner returns to the overview. Choose days, meals
+and a time limit, then lock, swap or remove suggestions before accepting.
+Draft meals show compact recipe photos when available.
+Review replacements before saving. Only matching dates and meal slots in
+the final draft replace existing dishes, including sides. Other meals and
+Any day entries stay unchanged. Undo restores the previous plan.
+Only recipes with matching meal labels qualify. Storage tips are estimates
+based on ingredient names, not guarantees. With shortcuts on, drafts favor
+recipes that can use microwave pouches or canned pulses, especially for
+quick meals and pantry staples. Check package yields and directions.
+Check a shortcut to update the grocery preview and the planned dish's
+ingredients and instructions. The library recipe stays unchanged. Adapted
+dishes omit original nutrition figures. Times are original estimates.
+Tips without a checkbox are suggestions only.
+
+The beta lives in `src/features/butler` with entry points in `src/app/main.tsx`.
+Reset style clears the separate `pantry:butler:style:v1` browser preference.
+Drafts disappear on navigation. Switch back to the release branch or revert
+the feature commit to remove the beta. Accepted meals remain ordinary
+planner entries without any schema migration.
+
 ## Beyond the first release
 
 1. Add optional accounts and sync first if people plan on a laptop and shop on a phone.

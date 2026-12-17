@@ -251,10 +251,12 @@ export function Overview({
 	data,
 	date,
 	pick,
+	children,
 }: {
 	data: Pantry;
 	date: string;
 	pick: (date: string) => void;
+	children?: ReactNode;
 }) {
 	const current = week(today(), data.start)[0];
 	const first = week(date, data.start)[0];
@@ -281,6 +283,7 @@ export function Overview({
 				/>
 			</section>
 			<h1>Meal planner</h1>
+			{children}
 			<div className="slot-key">
 				{slots.map((slot) => (
 					<span className="tag" data-slot={slot} key={slot}>
@@ -1072,4 +1075,4 @@ export function Settings({
 }
 
 import { GripVertical } from "lucide-react";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";

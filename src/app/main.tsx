@@ -3,6 +3,7 @@ import {
 	CalendarDays,
 	Settings as Gear,
 	ShoppingCart,
+	Sparkles,
 	Sun,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -10,6 +11,7 @@ import { createRoot } from "react-dom/client";
 import { z } from "zod";
 import { version } from "../../package.json";
 import { type Pantry, type Save, schema } from "../domain/model";
+import { Butler, ButlerSettings } from "../features/butler/Butler";
 import { Library } from "../features/Library";
 import releases from "../releases.json";
 import { load, persist } from "../storage/profile";
@@ -300,8 +302,9 @@ function App({ profile }: { profile: Pantry }) {
 						<a
 							key={key}
 							aria-current={
-								(detail || cooking ? "#week" : route || "#recipes") ===
-									`#${key}` ||
+								(detail || cooking || route === "#butler"
+									? "#week"
+									: route || "#recipes") === `#${key}` ||
 								(key === "recipes" && route.startsWith("#recipe/")) ||
 								(key === "settings" && route === "#changelog")
 									? "page"
@@ -373,6 +376,7 @@ function App({ profile }: { profile: Pantry }) {
 				<main inert={busy}>
 					<TimerAudio data={data}>
 						{route !== "#settings" &&
+							route !== "#butler" &&
 							route !== "#changelog" &&
 							route !== "#today" &&
 							!cooking &&
@@ -384,7 +388,9 @@ function App({ profile }: { profile: Pantry }) {
 									change={navigateWeek}
 								/>
 							)}
-						{route === "#today" ? (
+						{route === "#butler" ? (
+							<Butler data={data} save={save} />
+						) : route === "#today" ? (
 							<Today data={data} pick={pick} />
 						) : route === "#shop" ? (
 							<Shopping data={data} save={save} days={days} />
@@ -406,11 +412,18 @@ function App({ profile }: { profile: Pantry }) {
 									data={data}
 									save={save}
 								/>
+								<ButlerSettings />
 								<Backup data={data} save={save} />
 								<About offline={offline} upgrade={upgrade} />
 							</>
 						) : route === "#week" ? (
-							<Overview data={data} date={date} pick={pick} />
+							<Overview data={data} date={date} pick={pick}>
+								<a className="butler-launch" href="#butler">
+									<Sparkles size={18} aria-hidden="true" />
+									<span>Plan with The Butler</span>
+									<small>Beta</small>
+								</a>
+							</Overview>
 						) : cooking ? (
 							<CookingPage meal={meal} entries={data.entries} />
 						) : detail ? (

@@ -249,6 +249,25 @@ test("phone instructions prioritize directions and keep navigation labels on one
 	}
 });
 
+test("step timers have space below the instruction", async ({ page }) => {
+	const recipe = starters.find((r) => /\b\d+ minutes\b/.test(r.steps));
+	if (!recipe) throw new Error("No timed recipe");
+	await page.goto(`./#recipe/${recipe.id}`);
+	const timer = page.locator(".cook-directions li label + button").first();
+	await expect(timer).toBeVisible();
+	for (const width of [320, 390, 768, 1440]) {
+		await page.setViewportSize({ width, height: 800 });
+		expect(
+			await timer.evaluate(
+				(b) =>
+					b.getBoundingClientRect().top -
+					(b.previousElementSibling?.getBoundingClientRect().bottom ??
+						Infinity),
+			),
+		).toBeGreaterThanOrEqual(7);
+	}
+});
+
 test("screen awake feedback leaves cooking controls and servings intact", async ({
 	page,
 }) => {

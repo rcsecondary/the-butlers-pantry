@@ -1,5 +1,13 @@
 [
 	{
+		"version": "0.3.0",
+		"highlights": [
+			"Try The Butler (Beta) in Planner to draft this week or next based on your cooking style, schedule and preferences.",
+			"Choose shortcuts like microwavable rice or canned lentils to update groceries and cooking steps without changing the original recipe.",
+			"Swap suggestions, preview groceries and review exactly which meals and sides will be replaced before saving."
+		]
+	},
+	{
 		"version": "0.2.0",
 		"highlights": [
 			"Open Today to see your next meals, or schedule a recipe and its sides straight from the recipe book.",
